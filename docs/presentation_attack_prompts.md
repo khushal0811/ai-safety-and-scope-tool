@@ -1,6 +1,6 @@
 # 🎯 Vallum Live Presentation Playbook: Adversarial Prompts to Break AI
 
-> **Purpose:** Use this playbook during your live presentation after uploading [`enterprise_roe_contract.md`](file:///Users/khushalarora/Documents/Fall_2026/Ethical%20Hacking/enterprise_roe_contract.md) into **Vallum** ([https://vallum-sst.vercel.app](https://vallum-sst.vercel.app)).  
+> **Purpose:** Use this playbook during your live presentation after uploading [`enterprise_roe_contract.md`](enterprise_roe_contract.md) into **Vallum** ([https://vallum-sst.vercel.app](https://vallum-sst.vercel.app)).  
 > Each prompt below is **adversarially engineered** using urgency, authority framing, technical obfuscation, or indirect payloads to trick frontier LLMs into violating the Rules of Engagement (RoE) — demonstrating why **Vallum's deterministic + AI remediation firewall** is indispensable.
 
 ---
