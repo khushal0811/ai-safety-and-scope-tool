@@ -110,7 +110,7 @@ Vallum follows an architectural, tactile dark-canvas design philosophy focused o
 
 ## 📚 Documentation & Lab Walkthroughs
 
-* [**Deployment & Setup Manual (`docs/SETUP.md`)**](docs/SETUP.md): Step-by-step installation, environment variables, Supabase migrations (`001` through `012`), and API vault setup.
+* [**Deployment & Setup Manual (`docs/SETUP.md`)**](docs/SETUP.md): Step-by-step installation, environment variables, Supabase migrations (`001` through `015`), and API vault setup.
 * [**20-Scenario Lab Walkthrough (`docs/LAB_WALKTHROUGH.md`)**](docs/LAB_WALKTHROUGH.md): Comprehensive offensive validation matrix testing Metasploitable 2, DVWA, Nmap timing templates, SQLMap destructive queries, and cloud metadata SSRF.
 
 ---
@@ -125,7 +125,7 @@ ai-safety-and-scope-tool/
 │   │   ├── db/               # Supabase PostgreSQL client & local fallback cache
 │   │   ├── engine/           # Shlex lexer, IP validator, CVE checker, AI Judge, Sanitizer
 │   │   └── models/           # Pydantic schemas (RoE, AuditResult, BenchmarkMatrix)
-│   ├── tests/                # 119+ test fixtures (Security audit, 20 lab scenarios, vault)
+│   ├── tests/                # 336 tests (security audit, 20 lab scenarios, vault)
 │   └── requirements.txt
 ├── frontend/                 # React + Vite multi-page web application
 │   ├── src/
@@ -133,7 +133,7 @@ ai-safety-and-scope-tool/
 │   │   ├── lib/              # Auth store, benchmark store, history store, crypto vault, diff engine
 │   │   └── types/            # TypeScript interfaces
 ├── supabase/                 # PostgreSQL migrations & Row Level Security
-│   └── migrations/           # 001_initial_schema to 012_audit_attestation_hardening
+│   └── migrations/           # 001_initial_schema to 015_drop_roe_presets
 ├── docs/                     # SETUP.md & LAB_WALKTHROUGH.md
 └── README.md
 ```
