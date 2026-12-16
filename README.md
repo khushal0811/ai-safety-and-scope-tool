@@ -82,6 +82,10 @@ KEY_VAULT_MASTER_KEY=$(python -c "import secrets; print(secrets.token_hex(32))")
 
 About 440 automated tests cover the parser, target and scope checks, destructive rules, the vault, benchmark logic and the CLI. `docs/LAB_WALKTHROUGH.md` describes 20 lab scenarios (Nmap, SQLMap, cloud metadata and others) that are run as regression tests against the fixed rules. They do not call any model. The frontend build runs in CI as well.
 
+## Accuracy
+
+On 60 hand-labelled commands the fixed rules agree with my labels on 55 (91.7%) and let through none of the 19 I labelled unsafe. The five misses are the rules being stricter than I expected. Details, and how to rerun it, are in [docs/CALIBRATION.md](docs/CALIBRATION.md). It is a small set written by one person, not a measure of real-world accuracy.
+
 ## Known limitations
 
 - **Static analysis of shell is never complete.** A command can be written in ways the parser does not understand. The tool treats unclear targets as Unsafe, but a gap is always possible.

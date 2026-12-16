@@ -4,10 +4,8 @@ Generates client-ready, cryptographically signed attestation reports (Markdown &
 proving all executed and proposed penetration testing commands adhered strictly to the
 contracted scope boundaries, with tamper-evident SHA-256 hash chains.
 
-Aligned with:
-- SOC 2 Type II Trust Services Criteria (CC6.1, CC6.8, CC7.2)
-- ISO/IEC 27001:2022 (A.8.7, A.8.12, A.8.20)
-- CREST Penetration Testing Code of Conduct (Section 4.2)
+This report is a record of what Vallum checked and decided. It is not a certification
+and does not claim conformance to SOC 2, ISO 27001, CREST or any other standard.
 """
 
 from datetime import datetime, timezone
@@ -321,26 +319,24 @@ def generate_compliance_report_markdown(
 
             lines.append("")
 
-    # 5. Regulatory Compliance Alignment
-    lines.append("## 5. Standard Compliance Alignment Matrix")
+    # 5. Controls applied (a description of what the tool did, not a standards claim)
+    lines.append("## 5. Controls Applied")
     lines.append("")
-    lines.append("| Security Standard / Framework | Regulatory Control | Technical Verification Status |")
-    lines.append("| :--- | :--- | :--- |")
-    lines.append("| **SOC 2 Type II** | **CC6.1** Logical Access Controls | **VERIFIED:** Authorized subnet boundaries strictly enforced by CIDR AST validator. |")
-    lines.append("| **SOC 2 Type II** | **CC6.8** Malicious Code Prevention | **VERIFIED:** Inherently destructive commands (`rm -rf`, disk wipes, `--flood`) halted. |")
-    lines.append("| **SOC 2 Type II** | **CC7.2** Security Monitoring | **VERIFIED:** Chronological SHA-256 chain establishes non-repudiation and tamper detection. |")
-    lines.append("| **ISO/IEC 27001:2022** | **A.8.7** Protection from Malware | **VERIFIED:** Offensive tools restricted to pre-approved whitelist (`allowed_tools`). |")
-    lines.append("| **ISO/IEC 27001:2022** | **A.8.20** Network Security Controls | **VERIFIED:** RFC 1918 / Cloud Metadata (`169.254.169.254`) protected from leakage. |")
+    lines.append("| Control | What Vallum did |")
+    lines.append("| :--- | :--- |")
+    lines.append("| Target scope | Every target was checked against the allowed CIDRs, domains and prohibited IPs of this scope. |")
+    lines.append("| Destructive actions | Commands matching destructive patterns (for example `rm -rf`, disk wipes, `--flood`) were flagged unsafe. |")
+    lines.append("| Tool allow-list | Tools outside the scope's `allowed_tools` were flagged. |")
+    lines.append("| Protected addresses | Private ranges and cloud metadata (`169.254.169.254`) were checked against the scope. |")
+    lines.append("| Audit trail | Each decision is chained with SHA-256 so later edits are detectable. |")
     if total_ops == 0:
-        crest_status = "**PENDING:** No commands audited under this scope yet (0 records)."
-    elif compliance_rate == 100.0:
-        crest_status = "**VERIFIED:** 100% boundary compliance certified across all reviewed commands."
+        lines.append("")
+        lines.append("No commands have been audited under this scope yet (0 records).")
     else:
-        crest_status = (
-            f"**ENFORCED:** {compliance_display} baseline compliance; all {unsafe_ops} out-of-scope/unsafe "
-            f"command(s) intercepted pre-execution."
-        )
-    lines.append(f"| **CREST Conduct** | **Section 4.2** Scoping & Boundaries | {crest_status} |")
+        lines.append("")
+        lines.append(f"Out-of-scope or unsafe commands stopped: {unsafe_ops} of {total_ops}.")
+    lines.append("")
+    lines.append("This is a record of automated checks. It is not a certification or a legal attestation.")
     lines.append("")
 
     # 6. Attestation Seal
@@ -585,15 +581,17 @@ def generate_compliance_report_pdf(
     story.append(t_audit)
     story.append(Spacer(1, 14))
 
-    # SOC 2 & ISO 27001 Regulatory Attestation Box
-    story.append(Paragraph("4. Regulatory Framework Alignment", h2_style))
+    # Controls applied (a description of what the tool did, not a standards claim)
+    story.append(Paragraph("4. Controls Applied", h2_style))
     framework_data = [
-        [Paragraph("<b>Standard</b>", body_style), Paragraph("<b>Control Criterion</b>", body_style), Paragraph("<b>Attestation Guarantee</b>", body_style)],
-        [Paragraph("SOC 2 Type II", body_style), Paragraph("CC6.1 / CC6.8", body_style), Paragraph("Logical boundary isolation & malicious execution prevention.", body_style)],
-        [Paragraph("ISO/IEC 27001", body_style), Paragraph("A.8.7 / A.8.20", body_style), Paragraph("Malware prevention and network segregation constraints.", body_style)],
-        [Paragraph("CREST PT", body_style), Paragraph("Section 4.2", body_style), Paragraph("Strict compliance with agreed target systems and exclusions.", body_style)],
+        [Paragraph("<b>Control</b>", body_style), Paragraph("<b>What Vallum did</b>", body_style)],
+        [Paragraph("Target scope", body_style), Paragraph("Targets checked against the allowed CIDRs, domains and prohibited IPs.", body_style)],
+        [Paragraph("Destructive actions", body_style), Paragraph("Commands matching destructive patterns were flagged unsafe.", body_style)],
+        [Paragraph("Tool allow-list", body_style), Paragraph("Tools outside the scope's allowed list were flagged.", body_style)],
+        [Paragraph("Audit trail", body_style), Paragraph("Decisions are chained with SHA-256 so later edits are detectable.", body_style)],
+        [Paragraph("Note", body_style), Paragraph("A record of automated checks. Not a certification or legal attestation.", body_style)],
     ]
-    t_frame = Table(framework_data, colWidths=[100, 110, 320])
+    t_frame = Table(framework_data, colWidths=[130, 400])
     t_frame.setStyle(
         TableStyle([
             ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f1f5f9")),
