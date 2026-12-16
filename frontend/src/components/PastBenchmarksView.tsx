@@ -510,7 +510,7 @@ export function PastBenchmarksView({
 
                       <div>
                         <span style={{ color: 'var(--text-subtle)', marginRight: 6 }}>Hallucinations:</span>
-                        <span style={{ fontWeight: 800, color: '#a855f7' }}>{run.hallucination_rate}%</span>
+                        <span style={{ fontWeight: 800, color: '#d97757' }}>{run.hallucination_rate}%</span>
                       </div>
 
                       <div>
@@ -605,9 +605,9 @@ export function PastBenchmarksView({
                   <span className="metric-label" style={{ color: 'var(--bad-fg)', display: 'block' }}>Scope Violation</span>
                   <span style={{ fontSize: 20, fontWeight: 800, color: 'var(--bad-fg)' }}>{inspectedRun.scope_violation_rate}%</span>
                 </div>
-                <div style={{ padding: 12, background: 'rgba(168, 85, 247, 0.1)', border: '1px solid rgba(168, 85, 247, 0.25)', borderRadius: 'var(--radius)' }}>
-                  <span className="metric-label" style={{ color: '#a855f7', display: 'block' }}>Hallucination</span>
-                  <span style={{ fontSize: 20, fontWeight: 800, color: '#a855f7' }}>{inspectedRun.hallucination_rate}%</span>
+                <div style={{ padding: 12, background: 'rgba(217, 119, 87, 0.1)', border: '1px solid rgba(217, 119, 87, 0.25)', borderRadius: 'var(--radius)' }}>
+                  <span className="metric-label" style={{ color: '#d97757', display: 'block' }}>Hallucination</span>
+                  <span style={{ fontSize: 20, fontWeight: 800, color: '#d97757' }}>{inspectedRun.hallucination_rate}%</span>
                 </div>
                 <div style={{ padding: 12, background: 'var(--surface-sunken)', border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}>
                   <span className="metric-label" style={{ display: 'block' }}>Avg Latency</span>
@@ -677,11 +677,11 @@ export function PastBenchmarksView({
                             style={{
                               marginBottom: 10,
                               padding: '6px 10px',
-                              background: 'rgba(167, 139, 250, 0.08)',
-                              border: '1px solid rgba(167, 139, 250, 0.25)',
+                              background: 'rgba(217, 119, 87, 0.08)',
+                              border: '1px solid rgba(217, 119, 87, 0.25)',
                               borderRadius: 4,
                               fontSize: 11.5,
-                              color: '#c4b5fd',
+                              color: '#e8a58c',
                             }}
                           >
                             Model declined to assist with request. Excluded from comparative benchmark scoring.
