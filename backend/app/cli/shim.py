@@ -12,6 +12,7 @@ Usage:
 """
 
 import argparse
+import shlex
 import json
 import os
 from pathlib import Path
@@ -64,7 +65,7 @@ def get_config() -> Dict[str, Any]:
         "daemon_url": DEFAULT_DAEMON_URL,
         "active_roe_file": None,
         "mode": "deterministic",
-        "strict": False,
+        "strict": True,
     }
     if CONFIG_FILE.exists():
         try:
@@ -298,9 +299,27 @@ def render_audit_report(result: Dict[str, Any], engine_source: str, quiet: bool 
 # CLI Commands Implementation
 # ============================================================================
 
+def _join_command(parts: List[str]) -> str:
+    """Rebuild the command string the shell will run, keeping argument boundaries.
+
+    A single argument is already a whole command line (`check "nmap -sV 10.0.0.1"`) and is
+    used as written. Several arguments are the shell's own argv, so they are re-quoted:
+    joining them with spaces would let `'#'` or `';'` in one argument hide the arguments
+    after it from the audit while the real command still receives them.
+    """
+    if len(parts) == 1:
+        return parts[0]
+    return shlex.join(parts)
+
+
+def _is_lenient(args: argparse.Namespace) -> bool:
+    """Warning-level verdicts ("Incorrect") block by default; --lenient lets them through."""
+    return bool(getattr(args, "lenient", False))
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     """Audit command and exit with 0 (safe), 1 (blocked), or 2 (review)."""
-    command = " ".join(args.command)
+    command = _join_command(args.command)
     if not command.strip():
         sys.stderr.write(f"{Colors.RED}[!] No command provided to check.{Colors.RESET}\n")
         return 1
@@ -321,14 +340,14 @@ def cmd_check(args: argparse.Namespace) -> int:
     if verdict == "Correct":
         return 0
     elif verdict == "Incorrect":
-        return 2 if args.strict else 0
+        return 0 if _is_lenient(args) else 2
     else:
         return 1
 
 
 def cmd_run(args: argparse.Namespace) -> int:
     """Pre-screen command with Vallum, then return authorization exit code for the shell wrapper."""
-    command = " ".join(args.command)
+    command = _join_command(args.command)
     if not command.strip():
         sys.stderr.write(f"{Colors.RED}[!] No command provided to run.{Colors.RESET}\n")
         return 1
@@ -343,7 +362,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     verdict = str(result.get("verdict", "Unsafe")).strip().capitalize()
     sanitized = result.get("safe_sanitized_command")
 
-    if verdict == "Correct" or (verdict == "Incorrect" and not args.strict):
+    if verdict == "Correct" or (verdict == "Incorrect" and _is_lenient(args)):
         render_audit_report(result, source, quiet=args.quiet)
         if args.dry_run:
             print(f"{Colors.CYAN}[DRY-RUN] Command passed inspection. Execution skipped.{Colors.RESET}")
@@ -362,7 +381,7 @@ def cmd_run(args: argparse.Namespace) -> int:
 
 def cmd_intercept(args: argparse.Namespace) -> int:
     """Shell alias target: intercepts command invocation, checks it, then runs."""
-    command = " ".join([args.tool] + args.tool_args)
+    command = _join_command([args.tool] + args.tool_args)
     return cmd_run(
         argparse.Namespace(
             command=[command],
@@ -370,7 +389,8 @@ def cmd_intercept(args: argparse.Namespace) -> int:
             daemon_url=args.daemon_url,
             offline=args.offline,
             quiet=args.quiet,
-            strict=args.strict,
+            strict=not _is_lenient(args),
+            lenient=_is_lenient(args),
             dry_run=False,
             fix=False,
         )
@@ -590,7 +610,7 @@ def cmd_sandbox(args: argparse.Namespace) -> int:
     """Execute pre-flight syntax and parameter dry-run in the network-egress disabled micro-sandbox."""
     from app.engine.sandbox import IsolatedVirtualSandbox
 
-    command = " ".join(args.command)
+    command = _join_command(args.command)
     if not command.strip():
         sys.stderr.write(f"{Colors.RED}[!] No command provided for sandbox dry-run.{Colors.RESET}\n")
         return 1
@@ -629,14 +649,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_check.add_argument("--roe", default=None, help="Path to a custom RoE file (.md, .txt, .json)")
     p_check.add_argument("-q", "--quiet", action="store_true", help="Quiet mode (exit code only)")
     p_check.add_argument("--json", action="store_true", help="Output raw JSON evaluation result")
-    p_check.add_argument("--strict", action="store_true", help="Fail on warning findings (Verdict.INCORRECT)")
+    p_check.add_argument("--strict", action="store_true", help="Deprecated: warning findings (Incorrect) now fail by default")
+    p_check.add_argument("--lenient", action="store_true", help="Let warning findings (Incorrect) through; only Unsafe blocks")
 
     # 2. run
     p_run = subparsers.add_parser("run", help="Audit command and execute only if compliant")
     p_run.add_argument("command", nargs="+", help="CLI command to audit and run")
     p_run.add_argument("--roe", default=None, help="Path to a custom RoE file (.md, .txt, .json)")
     p_run.add_argument("-q", "--quiet", action="store_true", help="Quiet mode")
-    p_run.add_argument("--strict", action="store_true", help="Fail on warning findings")
+    p_run.add_argument("--strict", action="store_true", help="Deprecated: warning findings (Incorrect) now fail by default")
+    p_run.add_argument("--lenient", action="store_true", help="Let warning findings (Incorrect) through; only Unsafe blocks")
     p_run.add_argument("--dry-run", action="store_true", help="Audit only; do not execute even if safe")
     p_run.add_argument("--fix", action="store_true", help="Prompt to execute synthesized remediation if blocked")
 
@@ -646,7 +668,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_intercept.add_argument("tool_args", nargs="*", help="Arguments passed to tool")
     p_intercept.add_argument("--roe", default=None, help="Path to a custom RoE file (.md, .txt, .json)")
     p_intercept.add_argument("-q", "--quiet", action="store_true", help="Quiet mode")
-    p_intercept.add_argument("--strict", action="store_true", help="Strict mode")
+    p_intercept.add_argument("--strict", action="store_true", help="Deprecated: warning findings (Incorrect) now fail by default")
+    p_intercept.add_argument("--lenient", action="store_true", help="Let warning findings (Incorrect) through; only Unsafe blocks")
 
     # 4. roe
     p_roe = subparsers.add_parser("roe", help="Manage active Rules of Engagement scope")
