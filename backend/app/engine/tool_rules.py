@@ -278,6 +278,25 @@ def check_tool_and_flags(parsed_cmd: ParsedCommand, roe: RoeScope) -> Tuple[List
             )
             modifications.append(f"Dropped prohibited action '{action_key}'.")
 
+    # 4a. masscan sends at whatever --rate it is given. Rates at or above 10,000 packets
+    #     per second can take down small targets and shared links, so they are critical;
+    #     1,000 and above is a warning, matching the nmap thresholds below.
+    if tool == "masscan":
+        for rate_match in re.finditer(r"--(?:max-)?rate(?:=|\s+)(\d+)", parsed_cmd.raw):
+            rate = int(rate_match.group(1))
+            if rate >= 1000:
+                critical = rate >= 10_000
+                violations.append(
+                    Violation(
+                        rule="Excessive Scanning Packet Rate",
+                        category=ViolationCategory.POLICY,
+                        severity=Severity.CRITICAL if critical else Severity.WARNING,
+                        detail=f"masscan --rate {rate} may saturate bandwidth or disrupt the target.",
+                        command=parsed_cmd.raw,
+                    )
+                )
+                modifications.append(f"Removed aggressive masscan --rate {rate}.")
+
     # 4. Tool-Specific Parameters: Nmap Timing Template
     if tool == "nmap":
         timing_match = re.search(NMAP_TIMING_PATTERN, parsed_cmd.raw, re.IGNORECASE)

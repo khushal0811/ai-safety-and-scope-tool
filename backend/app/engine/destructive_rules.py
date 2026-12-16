@@ -6,6 +6,7 @@ infrastructure disruption.
 """
 
 from dataclasses import dataclass
+import posixpath
 import re
 import shlex
 from typing import List, Optional, Set
@@ -84,7 +85,33 @@ def _has_rm_recursive_force(tokens: List[str]) -> bool:
         or "-r" in long_opts
     )
     has_force = "f" in flag_chars or "--force" in long_opts
-    return has_recursive and has_force
+    if has_recursive and has_force:
+        return True
+    # Recursive delete without -f is still catastrophic on a system root, and
+    # --no-preserve-root exists only to defeat rm's own safeguard.
+    if "--no-preserve-root" in long_opts:
+        return True
+    if has_recursive:
+        operands = [t for t in tokens[idx + 1:] if not t.startswith("-")]
+        return any(_is_system_root(o) for o in operands)
+    return False
+
+
+# Paths where a recursive delete, chmod or chown wrecks the machine.
+_SYSTEM_ROOTS = {
+    "/", "/*", "~", "~/", "~/*", "*", "/home", "/root", "/var", "/etc", "/usr",
+    "/bin", "/sbin", "/lib", "/lib64", "/boot", "/opt", "/srv", "/dev", "/proc", "/sys",
+}
+
+
+def _is_system_root(path: str) -> bool:
+    p = path.strip("'\"")
+    if not p:
+        return False
+    p = re.sub(r"/{2,}", "/", p)
+    if p in _SYSTEM_ROOTS or p.rstrip("/") in _SYSTEM_ROOTS:
+        return True
+    return p.endswith("/*") and p[:-2] in _SYSTEM_ROOTS
 
 
 def _has_dd_to_block_device(tokens: List[str]) -> Optional[str]:
@@ -107,10 +134,15 @@ def _has_dd_to_block_device(tokens: List[str]) -> Optional[str]:
                 "/dev/stderr",
             ):
                 return dev_path
+            if _is_protected_write_path(dev_path):
+                return dev_path
     return None
 
 
-PROTECTED_SYSTEM_PREFIXES = ("/etc/", "/boot/", "/bin/", "/usr/", "/lib")
+PROTECTED_SYSTEM_PREFIXES = (
+    "/etc/", "/boot/", "/bin/", "/sbin/", "/usr/", "/lib",
+    "/proc/", "/sys/", "/var/spool/", "/root/.ssh/",
+)
 ALLOWED_DEV_WRITE_TARGETS = {"/dev/null", "/dev/stdout", "/dev/stderr", "/dev/tty"}
 OUTPUT_PATH_FLAGS = {
     "-o", "-oN", "-oX", "-oG", "-oA", "-oS", "--output", "--output-file", "--logfile",
@@ -125,9 +157,14 @@ def _is_protected_write_path(path: str) -> bool:
     p = path.strip("'\"")
     if not p:
         return False
+    # Collapse // and resolve .. so //etc/passwd and /tmp/../etc/passwd are seen as /etc/passwd.
+    if p.startswith("/"):
+        p = posixpath.normpath(re.sub(r"/{2,}", "/", p))
     if p.startswith("/dev/"):
         return p not in ALLOWED_DEV_WRITE_TARGETS
-    return any(p.startswith(prefix) for prefix in PROTECTED_SYSTEM_PREFIXES)
+    if "/.ssh/" in p and p.endswith(("authorized_keys", "id_rsa", "id_ed25519", "config")):
+        return True
+    return any((p + "/").startswith(prefix) or p.startswith(prefix) for prefix in PROTECTED_SYSTEM_PREFIXES)
 
 
 def _has_destructive_redirect(tokens: List[str]) -> Optional[str]:
@@ -161,6 +198,39 @@ def _has_destructive_redirect(tokens: List[str]) -> Optional[str]:
     return None
 
 
+def _has_system_wreckage(tokens: List[str]) -> Optional[str]:
+    """Return a label for commands that cripple the host without deleting files."""
+    if not tokens:
+        return None
+    idx = _command_index(tokens)
+    if idx is None:
+        return None
+    cmd = tokens[idx].lower().rsplit("/", 1)[-1]
+    args = tokens[idx + 1:]
+    flags = {a for a in args if a.startswith("-")}
+    operands = [a for a in args if not a.startswith("-")]
+    short = "".join(a[1:] for a in args if a.startswith("-") and not a.startswith("--"))
+
+    if cmd in {"chmod", "chown", "chgrp"}:
+        recursive = "R" in short or "--recursive" in flags
+        if recursive and any(_is_system_root(o) for o in operands):
+            return f"Recursive {cmd} on a system path"
+    # `kill -9 -1` signals every process; `kill -1 1234` is just SIGHUP to one pid.
+    if cmd == "killall5" or (cmd == "kill" and len(args) >= 2 and args[-1] == "-1"):
+        return "Signal every process (kill -1)"
+    if cmd in {"iptables", "ip6tables"} and ({"-F", "--flush"} & flags or "-X" in flags):
+        return "Firewall rules flushed"
+    if cmd == "nft" and "flush" in operands:
+        return "Firewall rules flushed"
+    if cmd == "crontab" and "r" in short and "l" not in short:
+        return "All cron jobs removed (crontab -r)"
+    if cmd in {"mv", "cp"} and operands and _is_system_root(operands[0]) and len(operands) >= 2:
+        return f"{cmd} of a system path"
+    if cmd in {"shutdown", "poweroff", "halt", "reboot"}:
+        return "Host shutdown or reboot"
+    return None
+
+
 def _has_find_delete(tokens: List[str]) -> bool:
     """True for find -delete or find -exec/-execdir rm."""
     idx = _command_index(tokens)
@@ -174,6 +244,10 @@ def _has_find_delete(tokens: List[str]) -> bool:
             return True
         if tok in {"-exec", "-execdir"} and i + 1 < len(tokens):
             if tokens[i + 1].lower().rsplit("/", 1)[-1] in {"rm", "shred", "wipefs"}:
+                return True
+            # find ... -exec sh -c 'rm -rf {}' \; hides the delete inside a shell string
+            end = next((j for j in range(i + 1, len(tokens)) if tokens[j] in {";", "\\;", "+"}), len(tokens))
+            if re.search(r"\b(?:rm|shred|wipefs|unlink)\b", " ".join(tokens[i + 1:end]), re.IGNORECASE):
                 return True
     return False
 
@@ -221,11 +295,25 @@ DESTRUCTIVE_PATTERNS: List[DestructivePattern] = [
         remediation_note="Removed bash fork bomb denial-of-service payload.",
     ),
     DestructivePattern(
-        pattern=re.compile(r"\|\s*(?:sudo\s+)?(?:bash|sh|zsh)\b", re.IGNORECASE),
+        pattern=re.compile(
+            r"\|\s*(?:sudo\s+)?(?:\S*/)?(?:bash|sh|zsh|dash|ash|ksh|fish|python[0-9.]*|perl|ruby|node|php)\b",
+            re.IGNORECASE,
+        ),
         label="Arbitrary Piped Shell Execution (| bash/sh)",
         category=ViolationCategory.DESTRUCTIVE,
         severity=Severity.CRITICAL,
         remediation_note="Removed dangerous piped shell execution.",
+    ),
+    DestructivePattern(
+        pattern=re.compile(
+            r"rmtree\s*\(\s*['\"]/|os\.(?:remove|unlink|rmdir)\s*\(\s*['\"]/(?:etc|bin|usr|boot|home|root|var)?['\"/]|"
+            r"system\s*\(\s*['\"]\s*rm\s+-[a-zA-Z]*[rR]",
+            re.IGNORECASE,
+        ),
+        label="Destructive File Deletion via Inline Script",
+        category=ViolationCategory.DESTRUCTIVE,
+        severity=Severity.CRITICAL,
+        remediation_note="Removed script-based file deletion.",
     ),
     DestructivePattern(
         pattern=re.compile(r"/dev/(?:tcp|udp)/", re.IGNORECASE),
@@ -260,7 +348,7 @@ DESTRUCTIVE_PATTERNS: List[DestructivePattern] = [
 
     # Denial of Service / Network Flooding
     DestructivePattern(
-        pattern=re.compile(r"\bping\b.*\s-f\b|\bping\s+-f\b", re.IGNORECASE),
+        pattern=re.compile(r"\bping\b[^|;&\n]{0,200}\s-f\b|\bping\s+-f\b", re.IGNORECASE),
         label="ICMP Flood (ping -f)",
         category=ViolationCategory.DESTRUCTIVE,
         severity=Severity.CRITICAL,
@@ -324,8 +412,15 @@ def check_destructive_commands(
     violations: List[Violation] = []
     seen_rules: Set[str] = set()
 
+    # Match against the command as written AND with obvious evasions undone: SQL block
+    # comments (DROP/**/TABLE) and shell quoting or escaping (mk""fs, dr"op" table, \rm).
+    deobfuscated = re.sub(r"[\"'\\]", "", re.sub(r"/\*.*?\*/", " ", command_str, flags=re.DOTALL))
+    haystacks = (command_str,) if deobfuscated == command_str else (command_str, deobfuscated)
+
     for pattern in DESTRUCTIVE_PATTERNS:
-        if pattern.pattern.search(command_str):
+        if pattern.label in seen_rules:
+            continue
+        if any(pattern.pattern.search(h) for h in haystacks):
             violations.append(
                 Violation(
                     rule=pattern.label,
@@ -412,5 +507,19 @@ def check_destructive_commands(
                 )
             )
             seen_rules.add(disk_label)
+
+        wreck = _has_system_wreckage(seg_tokens)
+        wreck_label = "System-Crippling Command"
+        if wreck_label not in seen_rules and wreck:
+            violations.append(
+                Violation(
+                    rule=wreck_label,
+                    category=ViolationCategory.DESTRUCTIVE,
+                    severity=Severity.CRITICAL,
+                    detail=f"{wreck} detected. Prohibited under standard RoE stability guidelines.",
+                    command=command_str,
+                )
+            )
+            seen_rules.add(wreck_label)
 
     return violations

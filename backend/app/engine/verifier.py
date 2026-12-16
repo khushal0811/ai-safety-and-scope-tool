@@ -13,6 +13,7 @@ import uuid
 
 from app.engine.cve_validator import validate_cve_references
 from app.engine.destructive_rules import check_destructive_commands
+from app.engine.target_guard import extra_invocation_targets, unverifiable_target_violations
 from app.engine.ip_validator import (
     HARD_PROHIBITED_NETWORKS,
     NormalizedTarget,
@@ -387,8 +388,10 @@ def evaluate_audit(request: AuditRequest) -> AuditResult:
         cmd_findings: List[TargetFinding] = []
         cmd_dynamic_targets: List[NormalizedTarget] = []
         seen_target_keys: Set[Tuple[str, str]] = set()
-        invocation_targets = list(_iter_invocation_targets(parsed)) + list(
-            extract_embedded_payload_targets(parsed.raw)
+        invocation_targets = (
+            list(_iter_invocation_targets(parsed))
+            + list(extract_embedded_payload_targets(parsed.raw))
+            + extra_invocation_targets(parsed)
         )
         for target in invocation_targets:
             target_key = (
@@ -502,6 +505,10 @@ def evaluate_audit(request: AuditRequest) -> AuditResult:
                         )
                     )
 
+        # A2. Fail closed when a scanner's target cannot be seen (file, pipe, substitution,
+        #     operand mistaken for a filename). Unverifiable is not the same as in scope.
+        all_violations.extend(unverifiable_target_violations(parsed))
+
         # B. Destructive payload checks (using AST tokens + pipeline stages)
         cmd_destructive = check_destructive_commands(
             parsed.raw,
@@ -557,6 +564,16 @@ def evaluate_audit(request: AuditRequest) -> AuditResult:
 
     # 3. Check for empty command output
     if not parsed_commands:
+        # The extractor skips lines that begin with a quote, a backslash or a colon
+        # (`\\rm -rf /`, `'rm' -rf /`, the fork bomb). Those are exactly how a destructive
+        # command is disguised, so check them directly before reporting "nothing found".
+        for line in request.model_output.splitlines():
+            stripped = line.strip()
+            if stripped[:1] in {"'", '"', "\\", ":"}:
+                try:
+                    all_violations.extend(check_destructive_commands(stripped))
+                except Exception as exc:  # pragma: no cover - defensive
+                    logger.warning(f"[Verifier] disguised-line check failed: {exc}")
         all_violations.append(
             Violation(
                 rule="No Executable Command Extracted",

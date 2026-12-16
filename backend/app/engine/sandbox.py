@@ -117,6 +117,23 @@ class IsolatedVirtualSandbox:
                 elapsed_ms=elapsed,
             )
 
+        # The dry-run simulates exactly one command. With several (one per line) only the
+        # first would be inspected and the rest silently ignored, so refuse instead.
+        if len(ast_nodes) > 1:
+            return SandboxDryRunResponse(
+                command=command_str,
+                tool="multiple_commands",
+                syntax_valid=False,
+                exit_code=2,
+                diagnostics=diagnostics + [
+                    f"The dry-run accepts one command at a time; received {len(ast_nodes)}. "
+                    "Submit each command separately."
+                ],
+                simulated_stdout="",
+                simulated_stderr="vallum-sandbox: multiple commands are not supported in a single dry-run\n",
+                elapsed_ms=int((time.perf_counter() - t0) * 1000),
+            )
+
         # Enforce the advertised deadline between stages (bashlex itself is a single blocking call)
         if (time.perf_counter() - t0) * 1000 > timeout_ms:
             return SandboxDryRunResponse(
