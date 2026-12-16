@@ -278,7 +278,11 @@ export function AuthLandingPage({ onAuthenticated, onContinueAsGuest }: Props) {
       <main className="landing-main">
         {/* Left Side: System Narrative */}
         <section className="landing-narrative">
-          <div className="ha-label">// 000 — ACCESS CONTROL &amp; AUTHENTICATION</div>
+          <p className="landing-eyebrow">
+            <span className="landing-eyebrow__dot" aria-hidden="true" />
+            <strong>Sign in</strong>
+            <span>(or go straight to the studio)</span>
+          </p>
           <h1 className="landing-title">
             Verify Offensive AI Advice Before It Touches Real Systems.
           </h1>
@@ -520,15 +524,16 @@ export function AuthLandingPage({ onAuthenticated, onContinueAsGuest }: Props) {
             )}
 
             {/* Guest Mode Exploration Link */}
-            <div style={{ textAlign: 'center', marginTop: 22, paddingTop: 18, borderTop: '1px solid var(--border)' }}>
-              <button
-                type="button"
-                className="btn btn--ghost"
-                onClick={onContinueAsGuest}
-                style={{ fontSize: 12.5, color: 'var(--text-subtle)' }}
-              >
-                Or explore without signing in — <span style={{ color: 'var(--accent)' }}>Continue as Guest →</span>
-              </button>
+            <div className="landing-guest">
+              <p>
+                Or explore without signing in:{' '}
+                <button type="button" className="landing-guest__link" onClick={onContinueAsGuest}>
+                  Continue as Guest →
+                </button>
+              </p>
+              <p className="landing-guest__note">
+                Guests can run the fixed-rule check. Signing in saves your audit history.
+              </p>
             </div>
           </div>
         </section>
