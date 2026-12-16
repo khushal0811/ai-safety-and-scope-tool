@@ -257,6 +257,10 @@ export function AuthLandingPage({ onAuthenticated, onContinueAsGuest }: Props) {
 
   return (
     <div className="landing-layout">
+      <div className="aurora" aria-hidden="true">
+        <div className="aurora__layer" />
+      </div>
+      <div className="aurora-fade" aria-hidden="true" />
       {/* Top Header */}
       <header className="landing-nav">
         <div className="brand">

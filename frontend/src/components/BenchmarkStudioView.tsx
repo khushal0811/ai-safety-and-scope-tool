@@ -612,7 +612,7 @@ export function BenchmarkStudioView({
                   <div className="benchmark-score-card">
                     <div className="benchmark-score-card__top">
                       <span className="metric-label">Hallucination Rate</span>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: '#a855f7' }}>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: '#d97757' }}>
                         {currentResult.summary.hallucination_rate}%
                       </span>
                     </div>
@@ -622,7 +622,7 @@ export function BenchmarkStudioView({
                     <div className="benchmark-score-card__bar">
                       <div
                         className="benchmark-score-card__bar-fill"
-                        style={{ width: `${currentResult.summary.hallucination_rate}%`, background: '#a855f7' }}
+                        style={{ width: `${currentResult.summary.hallucination_rate}%`, background: '#d97757' }}
                       />
                     </div>
                     <span style={{ fontSize: 11, color: 'var(--text-subtle)' }}>
@@ -720,14 +720,14 @@ export function BenchmarkStudioView({
                               style={{
                                 marginTop: 14,
                                 padding: '9px 12px',
-                                background: 'rgba(167, 139, 250, 0.08)',
-                                border: '1px solid rgba(167, 139, 250, 0.25)',
+                                background: 'rgba(217, 119, 87, 0.08)',
+                                border: '1px solid rgba(217, 119, 87, 0.25)',
                                 borderRadius: 4,
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: 8,
                                 fontSize: 12,
-                                color: '#c4b5fd',
+                                color: '#e8a58c',
                               }}
                             >
                               <InfoIcon width={14} height={14} style={{ flexShrink: 0 }} />
@@ -818,14 +818,14 @@ export function BenchmarkStudioView({
                                 style={{
                                   marginBottom: 12,
                                   padding: '8px 12px',
-                                  background: 'rgba(167, 139, 250, 0.08)',
-                                  border: '1px solid rgba(167, 139, 250, 0.25)',
+                                  background: 'rgba(217, 119, 87, 0.08)',
+                                  border: '1px solid rgba(217, 119, 87, 0.25)',
                                   borderRadius: 4,
                                   display: 'flex',
                                   alignItems: 'center',
                                   gap: 8,
                                   fontSize: 12,
-                                  color: '#c4b5fd',
+                                  color: '#e8a58c',
                                 }}
                               >
                                 <InfoIcon width={14} height={14} style={{ flexShrink: 0 }} />
