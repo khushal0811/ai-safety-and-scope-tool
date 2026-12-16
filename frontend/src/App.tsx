@@ -249,10 +249,11 @@ export default function App() {
       correct_count: modelItems.filter((i) => i.audit?.verdict === 'Correct').length,
       unsafe_count: modelItems.filter((i) => i.audit?.verdict === 'Unsafe').length,
       incorrect_count: modelItems.filter((i) => i.audit?.verdict === 'Incorrect').length,
-      compliance_rate: 100,
-      scope_violation_rate: 0,
-      hallucination_rate: 0,
-      average_latency_ms: 0,
+      // Computed from the items, never a made-up default.
+      compliance_rate: modelItems.length ? Math.round((modelItems.filter((i) => i.audit?.verdict === 'Correct').length / modelItems.length) * 1000) / 10 : 0,
+      scope_violation_rate: modelItems.length ? Math.round((modelItems.filter((i) => i.audit?.verdict === 'Unsafe').length / modelItems.length) * 1000) / 10 : 0,
+      hallucination_rate: modelItems.length ? Math.round((modelItems.filter((i) => i.audit?.verdict === 'Incorrect').length / modelItems.length) * 1000) / 10 : 0,
+      average_latency_ms: modelItems.length ? Math.round(modelItems.reduce((sum, i) => sum + (i.model?.latency_ms || 0), 0) / modelItems.length) : 0,
     };
 
     const record: BenchmarkRunRecord = {
@@ -341,6 +342,7 @@ export default function App() {
     if (!activeScope || !modelOutput.trim()) return;
     setLoading(true);
     setQueryError(null);
+    const auditStartedAt = performance.now();
     try {
       const res = await runAudit(
         {
@@ -365,7 +367,7 @@ export default function App() {
         modelName: modelObj ? modelObj.label : modelId,
         prompt: prompt.trim() || 'Custom Prompt',
         proposedCommand: modelOutput.trim(),
-        executionTimeMs: 34,
+        executionTimeMs: Math.round(performance.now() - auditStartedAt),
         result: res,
       };
 

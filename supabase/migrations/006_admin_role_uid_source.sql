@@ -14,7 +14,7 @@ REVOKE ALL ON public.admin_users FROM anon, authenticated;
 -- (The 'khusuhal' typo address from 004 is intentionally not carried forward.)
 INSERT INTO public.admin_users (user_id)
 SELECT id FROM auth.users
-WHERE LOWER(email) IN ('arorakhushal1108@gmail.com', 'arorak1108@gmail.com')
+WHERE LOWER(email) IN ('admin@example.invalid', 'admin@example.invalid')
 ON CONFLICT (user_id) DO NOTHING;
 
 -- 2. Profile email is identity data: the owner may not change it.
