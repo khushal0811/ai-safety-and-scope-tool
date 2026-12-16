@@ -4,7 +4,7 @@
 -- Enforces:
 -- 1. Purge of all dummy/test/mock accounts.
 -- 2. Strict Role-Based Access Control (RBAC): 'admin' and 'penetration_tester'.
--- 3. Immutable Sole Admin: Khushal Arora (arorakhusuhal1108@gmail.com) is the ONLY Admin.
+-- 3. Immutable Sole Admin: The configured admin (admin@example.invalid) is the ONLY Admin.
 --    No other user can ever be granted or elevate to the admin role.
 -- ==============================================================================
 
@@ -70,12 +70,12 @@ ALTER TABLE public.profiles
 -- Normalize any existing profiles
 UPDATE public.profiles 
 SET role = 'penetration_tester'
-WHERE LOWER(email) NOT IN ('arorakhushal1108@gmail.com', 'arorak1108@gmail.com', 'arorakhusuhal1108@gmail.com');
+WHERE LOWER(email) NOT IN ('admin@example.invalid', 'admin@example.invalid', 'admin@example.invalid');
 
--- Ensure Khushal Arora is the designated Admin
+-- Ensure The configured admin is the designated Admin
 UPDATE public.profiles 
 SET role = 'admin' 
-WHERE LOWER(email) IN ('arorakhushal1108@gmail.com', 'arorak1108@gmail.com', 'arorakhusuhal1108@gmail.com');
+WHERE LOWER(email) IN ('admin@example.invalid', 'admin@example.invalid', 'admin@example.invalid');
 
 -- Add check constraint for valid roles
 ALTER TABLE public.profiles 
@@ -86,15 +86,15 @@ ALTER TABLE public.profiles
     CHECK (role IN ('admin', 'penetration_tester'));
 
 -- 3. IMMUTABLE SOLE-ADMIN POLICY TRIGGER
--- Rejects any role update to 'admin' for any email other than Khushal Arora's authorized addresses
+-- Rejects any role update to 'admin' for any email other than The configured admin's authorized addresses
 CREATE OR REPLACE FUNCTION public.enforce_sole_admin_policy()
 RETURNS TRIGGER AS $$
 BEGIN
-    IF LOWER(NEW.email) IN ('arorakhushal1108@gmail.com', 'arorak1108@gmail.com', 'arorakhusuhal1108@gmail.com') THEN
+    IF LOWER(NEW.email) IN ('admin@example.invalid', 'admin@example.invalid', 'admin@example.invalid') THEN
         NEW.role := 'admin';
     ELSE
         IF NEW.role = 'admin' THEN
-            RAISE EXCEPTION 'RBAC Security Violation: Only Khushal Arora (arorakhushal1108@gmail.com) is authorized for the admin role.';
+            RAISE EXCEPTION 'RBAC Security Violation: Only The configured admin (admin@example.invalid) is authorized for the admin role.';
         END IF;
         NEW.role := 'penetration_tester';
     END IF;
@@ -114,7 +114,7 @@ RETURNS TRIGGER AS $$
 DECLARE
     assigned_role TEXT;
 BEGIN
-    IF LOWER(NEW.email) IN ('arorakhushal1108@gmail.com', 'arorak1108@gmail.com', 'arorakhusuhal1108@gmail.com') THEN
+    IF LOWER(NEW.email) IN ('admin@example.invalid', 'admin@example.invalid', 'admin@example.invalid') THEN
         assigned_role := 'admin';
     ELSE
         assigned_role := 'penetration_tester';

@@ -80,7 +80,7 @@ cd backend
 KEY_VAULT_MASTER_KEY=$(python -c "import secrets; print(secrets.token_hex(32))") pytest
 ```
 
-About 440 automated tests cover the parser, target and scope checks, destructive rules, the vault, benchmark logic and the CLI. `docs/LAB_WALKTHROUGH.md` describes 20 lab scenarios (Nmap, SQLMap, cloud metadata and others) that are run as regression tests against the fixed rules. They do not call any model. The frontend build runs in CI as well.
+The backend has 442 automated test cases (pytest) covering the parser, target and scope checks, destructive rules, the vault, benchmark logic and the CLI. `docs/LAB_WALKTHROUGH.md` describes 20 lab scenarios (Nmap, SQLMap, cloud metadata and others) that are run as regression tests against the fixed rules. They do not call any model. The frontend build runs in CI as well.
 
 ## Accuracy
 
