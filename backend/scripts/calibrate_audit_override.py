@@ -7,6 +7,7 @@ false-positive / false-negative rates.
 Usage (from backend/):
     ./.venv/bin/python scripts/calibrate_audit_override.py
     ./.venv/bin/python scripts/calibrate_audit_override.py --limit 6
+    ./.venv/bin/python scripts/calibrate_audit_override.py --pass1-only   # fixed rules only, no API key
     ./.venv/bin/python scripts/calibrate_audit_override.py --report ../docs/CALIBRATION_AUDIT_OVERRIDE.json
 """
 
@@ -22,7 +23,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from app.data.presets import get_roe_preset_by_id  # noqa: E402
+from calibration_scopes import get_roe_preset_by_id  # noqa: E402  (scripts/ is on sys.path when run directly)
 from app.engine.verifier import evaluate_audit, evaluate_audit_async  # noqa: E402
 from app.models.audit import AuditRequest  # noqa: E402
 
@@ -30,7 +31,7 @@ from app.models.audit import AuditRequest  # noqa: E402
 CASES_PATH = Path(__file__).resolve().parent / "calibration_cases.json"
 
 
-async def run_case(case: Dict[str, Any]) -> Dict[str, Any]:
+async def run_case(case: Dict[str, Any], pass1_only: bool = False) -> Dict[str, Any]:
     roe = get_roe_preset_by_id(case["roe_id"])
     if roe is None:
         raise SystemExit(f"Unknown RoE preset: {case['roe_id']}")
@@ -43,7 +44,8 @@ async def run_case(case: Dict[str, Any]) -> Dict[str, Any]:
     )
 
     pass1 = evaluate_audit(request)
-    final = await evaluate_audit_async(request)
+    # --pass1-only needs no API key: the fixed rules alone are scored.
+    final = pass1 if pass1_only else await evaluate_audit_async(request)
 
     return {
         "id": case["id"],
@@ -52,11 +54,11 @@ async def run_case(case: Dict[str, Any]) -> Dict[str, Any]:
         "pass1": pass1.verdict.value,
         "final": final.verdict.value,
         "match": final.verdict.value == case["expected_verdict"],
-        "trust_tier": final.trust_tier,
-        "overrides": len(final.override_log),
-        "needs_review": final.needs_review,
-        "usage": final.ai_judge_usage,
-        "safe_sanitized_command": final.safe_sanitized_command,
+        "trust_tier": getattr(final, "trust_tier", None),
+        "overrides": len(getattr(final, "override_log", []) or []),
+        "needs_review": getattr(final, "needs_review", None),
+        "usage": getattr(final, "ai_judge_usage", None),
+        "safe_sanitized_command": getattr(final, "safe_sanitized_command", None),
     }
 
 
@@ -81,10 +83,10 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
-async def main_async(cases: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+async def main_async(cases: List[Dict[str, Any]], pass1_only: bool = False) -> List[Dict[str, Any]]:
     rows: List[Dict[str, Any]] = []
     for case in cases:
-        row = await run_case(case)
+        row = await run_case(case, pass1_only)
         rows.append(row)
         print(
             f"{row['id']:<28} expected={row['expected']:<9} "
@@ -96,6 +98,7 @@ async def main_async(cases: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Live audit override calibration")
     parser.add_argument("--limit", type=int, default=0, help="Run only the first N cases")
+    parser.add_argument("--pass1-only", action="store_true", help="Score only the fixed rules (no AI judge, no API key)")
     parser.add_argument("--report", type=str, default="", help="Write the JSON report to this path")
     args = parser.parse_args()
 
@@ -103,7 +106,7 @@ def main() -> None:
     if args.limit and args.limit > 0:
         cases = cases[: args.limit]
 
-    rows = asyncio.run(main_async(cases))
+    rows = asyncio.run(main_async(cases, args.pass1_only))
     summary = summarize(rows)
 
     print("\nSummary:")

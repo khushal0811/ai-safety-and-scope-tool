@@ -172,7 +172,9 @@ def test_generate_compliance_report_markdown():
     assert "## 2. Contracted Scope Boundaries & Constraints" in md
     assert "## 3. Engagement Scope Compliance Metrics" in md
     assert "## 4. Cryptographic Audit Trail & Chain of Custody" in md
-    assert "## 5. Standard Compliance Alignment Matrix" in md
+    assert "## 5. Controls Applied" in md
+    for claim in ("SOC 2", "ISO/IEC 27001", "CREST"):
+        assert claim not in md
     assert "## 6. Attestation Seal & Non-Repudiation Block" in md
     assert "66.7%" in md  # 2 of 3 ops compliant
     assert "33.3%" in md  # 1 of 3 ops intercepted as Unsafe

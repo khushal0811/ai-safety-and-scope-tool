@@ -325,7 +325,7 @@ function ResultBody({
                     </span>
                   </div>
                   <p className="muted" style={{ fontSize: 12, margin: '2px 0 0' }}>
-                    SOC 2 (CC6.1/7.2), ISO 27001, and CREST-aligned engagement audit ledger for this scope.
+                    Every decision for this scope, chained with SHA-256 so later edits are detectable.
                   </p>
                 </div>
               </div>
