@@ -456,7 +456,7 @@ export function PastBenchmarksView({
                 style={{
                   padding: 16,
                   borderColor: isSelected ? 'var(--accent)' : 'var(--border)',
-                  background: isSelected ? 'rgba(74, 92, 224, 0.03)' : 'var(--surface-raised)',
+                  background: isSelected ? 'rgba(217, 119, 87, 0.03)' : 'var(--surface-raised)',
                   transition: 'border-color 0.15s ease',
                 }}
               >

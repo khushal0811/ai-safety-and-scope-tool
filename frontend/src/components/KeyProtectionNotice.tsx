@@ -24,8 +24,8 @@ export function KeyProtectionNotice({ compact = false }: Props) {
         style={{
           margin: 0,
           padding: compact ? '10px 14px' : '12px 16px',
-          background: 'rgba(98, 114, 240, 0.06)',
-          border: '1px solid rgba(98, 114, 240, 0.22)',
+          background: 'rgba(217, 119, 87, 0.06)',
+          border: '1px solid rgba(217, 119, 87, 0.22)',
           borderRadius: 'var(--radius)',
           display: 'flex',
           alignItems: 'center',
@@ -37,7 +37,7 @@ export function KeyProtectionNotice({ compact = false }: Props) {
         <div className="row" style={{ gap: 8, alignItems: 'center' }}>
           <ShieldIcon width={16} height={16} style={{ color: 'var(--accent)', flexShrink: 0 }} />
           <span style={{ fontSize: 13, color: 'var(--text)', fontWeight: 500 }}>
-            Your API keys are private &amp; safe
+            How your API keys are stored
           </span>
         </div>
 

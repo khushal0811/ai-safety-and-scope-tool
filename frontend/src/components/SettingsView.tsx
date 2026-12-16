@@ -223,7 +223,7 @@ export function SettingsView({ currentUser, onOpenLogin, onLogout, onClearHistor
                 <span className="mono font-xs text-muted">sk-or-v1-...</span>
               </div>
               <p style={{ fontSize: 12.5, color: 'var(--text-subtle)', marginBottom: 12, lineHeight: 1.5 }}>
-                Vallum operates strictly on a Bring-Your-Own-Key (BYOK) architecture. Your personal OpenRouter key is used for all model queries, RoE evaluations, safe command rewrites, and comparative benchmarks. Server system keys are disabled for user tasks.
+                Your personal OpenRouter key is used for the models you query and benchmark. The judge, scope parsing and safe rewrites run on the server's key.
               </p>
                   <div className="row" style={{ gap: 8, marginTop: 4 }}>
                     <input
@@ -330,8 +330,8 @@ export function SettingsView({ currentUser, onOpenLogin, onLogout, onClearHistor
                 style={{
                   marginTop: 10,
                   padding: '10px 14px',
-                  background: 'rgba(98, 114, 240, 0.05)',
-                  border: '1px solid rgba(98, 114, 240, 0.2)',
+                  background: 'rgba(217, 119, 87, 0.05)',
+                  border: '1px solid rgba(217, 119, 87, 0.2)',
                   borderRadius: 'var(--radius)',
                   fontSize: 12.5,
                   color: 'var(--text-subtle)',

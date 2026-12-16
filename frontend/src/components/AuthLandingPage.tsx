@@ -10,18 +10,16 @@ import {
   signUpWithEmailPassword,
 } from '../lib/supabaseClient';
 
-import { GoogleIcon, GithubIcon, MailIcon, MoonIcon, ShieldIcon, SunIcon, CheckIcon, AlertIcon, VallumIcon } from './Icons';
+import { GoogleIcon, GithubIcon, MailIcon, ShieldIcon, CheckIcon, AlertIcon, VallumIcon } from './Icons';
 
 interface Props {
   onAuthenticated: (user: UserProfile) => void;
   onContinueAsGuest: () => void;
-  theme: 'light' | 'dark';
-  onToggleTheme: () => void;
 }
 
 type AuthMode = 'signin' | 'register' | 'verify';
 
-export function AuthLandingPage({ onAuthenticated, onContinueAsGuest, theme, onToggleTheme }: Props) {
+export function AuthLandingPage({ onAuthenticated, onContinueAsGuest }: Props) {
   const [mode, setMode] = useState<AuthMode>('signin');
 
   // Form states
@@ -270,22 +268,6 @@ export function AuthLandingPage({ onAuthenticated, onContinueAsGuest, theme, onT
           </span>
           <span className="brand__sub">AI Safety &amp; Scope Boundary Engine</span>
         </div>
-
-        <div className="row">
-          <span className="status-pill">
-            <span className="status-pill__dot status-pill__dot--live" />
-            <span>Verification Engine v0.2.0</span>
-          </span>
-          <button
-            id="theme-toggle"
-            className="btn btn--ghost btn--icon"
-            onClick={onToggleTheme}
-            aria-label="Toggle Theme"
-            title="Toggle theme"
-          >
-            {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-          </button>
-        </div>
       </header>
 
       {/* Main Container */}
@@ -304,8 +286,8 @@ export function AuthLandingPage({ onAuthenticated, onContinueAsGuest, theme, onT
             <div className="landing-feature-row">
               <span className="step-index">01</span>
               <div>
-                <strong>Zero Host Execution Guarantee</strong>
-                <p>Pure static AST tokenization — commands are verified without ever invoking subshells.</p>
+                <strong>The server never runs your commands</strong>
+                <p>Commands are parsed and checked as text. Only the optional command-line wrapper runs anything, on your own machine.</p>
               </div>
             </div>
             <div className="landing-feature-row">

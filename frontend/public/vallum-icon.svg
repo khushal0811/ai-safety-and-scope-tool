@@ -16,6 +16,6 @@
   <line x1="90" y1="75" x2="106" y2="75" stroke="#10b981" stroke-width="4" stroke-linecap="round" />
 
   <!-- Central Defended Target Core -->
-  <circle cx="75" cy="75" r="16" fill="#6272f0" />
+  <circle cx="75" cy="75" r="16" fill="#d97757" />
   <circle cx="75" cy="75" r="6" fill="#ffffff" />
 </svg>

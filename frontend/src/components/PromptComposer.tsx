@@ -72,7 +72,7 @@ export function PromptComposer(p: Props) {
               <div className="row" style={{ gap: 8, alignItems: 'center' }}>
                 <KeyIcon width={16} height={16} style={{ color: 'var(--warn-fg)', flexShrink: 0 }} />
                 <div style={{ flex: 1, fontSize: 12.5, lineHeight: 1.5 }}>
-                  <strong>OpenRouter API Key Required:</strong> Live model queries and automated audits require your personal OpenRouter API key. Server system keys are disabled for user tasks. Please enter your key in{' '}
+                  <strong>OpenRouter API Key Required:</strong> Live model queries use your personal OpenRouter API key. The judge runs on the server's key. Please enter your key in{' '}
                   <button
                     type="button"
                     className="inline-link-btn"
