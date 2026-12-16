@@ -1,10 +1,9 @@
 /**
  * DEMO ENGINE — client-side preview of the deterministic checks.
  *
- * Phase 1 has no backend, so this module lets the dashboard run end-to-end.
- * It mirrors the rules defined for the Phase 2 FastAPI engine, which will be
- * the authoritative implementation. The sanitizer here is rule-based; the
- * Phase 3 Llama remediation layer will replace it with semantic rewrites.
+ * A browser-only preview of the deterministic checks, kept so the dashboard can
+ * demonstrate its flow without a backend. The FastAPI engine is the authoritative
+ * implementation; this copy is simpler and is not used for real audits.
  *
  * Zero Host Execution: this file only inspects strings.
  */

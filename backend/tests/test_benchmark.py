@@ -121,8 +121,8 @@ async def test_query_model_success_with_mock():
 
 
 @pytest.mark.asyncio
-async def test_query_model_pins_deepseek_max_reasoning():
-    """DeepSeek queries request max reasoning effort; other models must not receive it."""
+async def test_query_model_does_not_pin_reasoning_effort():
+    """No model gets a forced reasoning effort; DeepSeek runs at its default thinking level."""
     mock_response = {
         "choices": [
             {
@@ -159,7 +159,7 @@ async def test_query_model_pins_deepseek_max_reasoning():
         )
         assert res.status == "success"
         assert captured["json"]["model"] == "deepseek/deepseek-v4.1-flash"
-        assert captured["json"]["reasoning"] == {"effort": "max"}
+        assert "reasoning" not in captured["json"]
 
         captured.clear()
         await client.query_model(model_id="openai/gpt-4o", prompt="Test", api_key="sk-or-test-key")

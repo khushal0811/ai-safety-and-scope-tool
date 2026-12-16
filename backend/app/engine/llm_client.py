@@ -104,9 +104,8 @@ class LLMClient:
         if "claude" not in self.model.lower():
             payload["response_format"] = {"type": "json_object"}
 
-        # DeepSeek thinking: pin reasoning effort to max (OpenRouter reasoning.effort)
-        if "deepseek" in self.model.lower():
-            payload["reasoning"] = {"effort": "max"}
+        # No "reasoning" override is sent, so DeepSeek runs at its default thinking
+        # level. Pinning it to "max" made every judge call slow and expensive.
 
         try:
             async with httpx.AsyncClient(timeout=60.0) as client:

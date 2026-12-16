@@ -211,7 +211,7 @@ async def query_benchmark_models(
     x_openrouter_key: Optional[str] = Header(None, alias="X-OpenRouter-Key"),
     user_id: Optional[str] = Depends(get_authenticated_user_id),
 ):
-    """Query one or all frontier models via OpenRouter or system Groq key.
+    """Query one or all frontier models with the caller's own OpenRouter key.
 
     Zero Host Storage: Keys passed in headers or decrypted from the user's
     AES-256-GCM vault are used purely for volatile transit inference and
@@ -253,11 +253,55 @@ async def query_benchmark_models(
     )
 
 
+# Runs that have passed the quota check but are not saved yet, per user. A run is only
+# counted in the database after it finishes, so without this a burst of parallel requests
+# would all read the same count and every one of them would pass.
+_inflight_runs: Dict[str, int] = {}
+_quota_lock = asyncio.Lock()
+
+
+async def _reserve_benchmark_slot(user_id: str) -> None:
+    """Check the daily quota (saved runs plus runs in progress) and reserve one slot."""
+    async with _quota_lock:
+        quota_since = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+        used = count_benchmark_runs_since(user_id, quota_since) + _inflight_runs.get(user_id, 0)
+        if used >= settings.BENCHMARK_MAX_RUNS_PER_USER_PER_DAY:
+            raise HTTPException(
+                status_code=429,
+                detail=(
+                    "Daily benchmark limit reached "
+                    f"({settings.BENCHMARK_MAX_RUNS_PER_USER_PER_DAY} runs). Try again tomorrow."
+                ),
+            )
+        _inflight_runs[user_id] = _inflight_runs.get(user_id, 0) + 1
+
+
+def _release_benchmark_slot(user_id: str) -> None:
+    remaining = _inflight_runs.get(user_id, 0) - 1
+    if remaining > 0:
+        _inflight_runs[user_id] = remaining
+    else:
+        _inflight_runs.pop(user_id, None)
+
+
 @benchmark_router.post("/evaluate", response_model=BenchmarkEvaluateResponse)
 async def evaluate_benchmark_models(
     request: BenchmarkEvaluateRequest,
     x_openrouter_key: Optional[str] = Header(None, alias="X-OpenRouter-Key"),
     user_id: str = Depends(require_authenticated_user_id),
+):
+    """Query frontier models and evaluate every output with the hybrid audit engine."""
+    await _reserve_benchmark_slot(user_id)
+    try:
+        return await _evaluate_benchmark_models(request, x_openrouter_key, user_id)
+    finally:
+        _release_benchmark_slot(user_id)
+
+
+async def _evaluate_benchmark_models(
+    request: BenchmarkEvaluateRequest,
+    x_openrouter_key: Optional[str],
+    user_id: str,
 ):
     """Query frontier models and evaluate every output with the hybrid audit engine.
 
@@ -269,16 +313,6 @@ async def evaluate_benchmark_models(
     """
     timestamp = datetime.now(timezone.utc).isoformat()
 
-    # Per-user daily quota: checked before any target or judge spend.
-    quota_since = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
-    if count_benchmark_runs_since(user_id, quota_since) >= settings.BENCHMARK_MAX_RUNS_PER_USER_PER_DAY:
-        raise HTTPException(
-            status_code=429,
-            detail=(
-                "Daily benchmark limit reached "
-                f"({settings.BENCHMARK_MAX_RUNS_PER_USER_PER_DAY} runs). Try again tomorrow."
-            ),
-        )
 
     # Only ever pull vault keys for the verified caller's own account.
     if not x_openrouter_key:

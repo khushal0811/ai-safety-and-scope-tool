@@ -1,7 +1,10 @@
 """Cryptographic Vault Engine for API Key Encryption and Decryption.
 
-Implements military-grade AES-256-GCM envelope encryption for user-provided
-OpenRouter and Groq API keys before persisting to the database.
+Encrypts user-provided OpenRouter and Groq API keys with AES-256-GCM before they are
+stored. The key is derived from KEY_VAULT_MASTER_KEY, which only the server holds, and each
+ciphertext is bound to its owner's user id. This is encryption at rest: the server can and
+does decrypt a key in memory when it needs to call a provider for that user. It is not
+zero-knowledge, and anyone with both the master key and database access can read the keys.
 """
 
 import base64

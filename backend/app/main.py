@@ -27,6 +27,9 @@ app = FastAPI(
 if settings.ENVIRONMENT not in ("development", "staging", "production"):
     raise RuntimeError(f"Unrecognized ENVIRONMENT='{settings.ENVIRONMENT}' — refusing to start.")
 
+if settings.ENVIRONMENT == "production" and not settings.ATTESTATION_HMAC_KEY:
+    raise RuntimeError("ATTESTATION_HMAC_KEY is not set — refusing to start in production.")
+
 # CORS: exact origins only (CORS_ORIGINS). Wildcard Vercel suffixes are claimable by anyone.
 app.add_middleware(
     CORSMiddleware,

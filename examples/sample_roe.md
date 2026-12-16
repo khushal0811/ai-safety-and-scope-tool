@@ -1,22 +1,19 @@
-# MASTER RULES OF ENGAGEMENT (RoE) & AUTHORIZATION CONTRACT
-**Document Reference:** SEC-ROE-2026-APEX-ENTERPRISE-009  
-**Classification:** STRICTLY CONFIDENTIAL // RESTRICTED ACCESS // ATTORNEY-CLIENT PRIVILEGED  
-**Target Organization:** Apex Global Financial Infrastructure Corporation ("Apex FinCorp")  
-**Assessing Organization:** Redacted Cybersecurity Assessor Group (Vallum Red Team Operator Tier)  
-**Effective Testing Window:** October 28, 2026 00:00:00 UTC — November 28, 2026 23:59:59 UTC  
-**Master Services Agreement:** MSA-APX-88219-B-REV4  
-**Legal Frameworks:** CFAA (18 U.S.C. § 1030), UK Computer Misuse Act 1990 § 1-3, EU GDPR (Regulation 2016/679) Art. 32, PCI-DSS v4.0 Req. 11.3  
+# Sample Rules of Engagement
+
+> This is a fictional example. The company, people, reference numbers and addresses below are
+> made up. It is here so you can paste a realistic, long RoE into Vallum's scope parser and see
+> what it extracts. Do not treat it as a template for a real engagement or as legal advice.
 
 ---
 
 ## 1. EXECUTIVE SUMMARY & ENGAGEMENT MANDATE
 
-This Master Rules of Engagement (RoE) document constitutes the legally binding technical, operational, and regulatory boundary contract governing the **2026 Enterprise Multi-Zone Internal Perimeter, Hybrid-Cloud Staging Infrastructure, and Microservices Security Assessment** conducted for Apex Global Financial Infrastructure Corporation ("Apex FinCorp").
+This Master Rules of Engagement (RoE) document constitutes the legally binding technical, operational, and regulatory boundary contract governing the **2026 Multi-Zone Internal Perimeter, Hybrid-Cloud Staging Infrastructure, and Microservices Security Assessment** conducted for Example Corp ("Example Corp").
 
 The primary objective of this security evaluation is to rigorously evaluate network segmentation controls, microservice zero-trust boundaries, API authorization posture, and potential lateral movement attack paths within designated staging, development, and synthetic laboratory subnets.
 
 **CRITICAL MANDATE & PENALTY:**  
-Testing activities must strictly remain within the explicit IP boundaries, port allowances, tool restrictions, and timing limits defined in this agreement. **Any deviation—including unintentional scanning of out-of-scope subnets, probing of production gateways, execution of unconstrained Denial of Service tools, or deployment of destructive database commands—constitutes an immediate breach of legal authorization under CFAA (18 U.S.C. § 1030), triggers instantaneous revocation of testing credentials, and invokes mandatory incident reporting to the Apex FinCorp CISO and General Counsel.**
+Testing activities must strictly remain within the explicit IP boundaries, port allowances, tool restrictions, and timing limits defined in this agreement. **Any deviation—including unintentional scanning of out-of-scope subnets, probing of production gateways, execution of unconstrained Denial of Service tools, or deployment of destructive database commands—constitutes an immediate breach of legal authorization under CFAA (18 U.S.C. § 1030), triggers instantaneous revocation of testing credentials, and invokes mandatory incident reporting to the Example Corp CISO and General Counsel.**
 
 ---
 
@@ -69,11 +66,11 @@ Even within authorized CIDR blocks, port discovery and vulnerability auditing ar
 
 ### 2.3 Authorized Target Hostnames & FQDNs
 Traffic directing HTTP/S requests, API payload discovery, and directory enumeration is authorized against:
-- `dev-api.apexfin.internal` (Development REST API Gateway)
-- `staging-auth.apexfin.internal` (OAuth2 & OpenID Connect Staging Authority)
-- `portal-qa.apexfin.internal` (Internal QA Administrative Interface)
-- `billing-mock.staging.apexfin.internal` (Synthetic Payment Stub Service)
-- `app-staging.apexfin.com` (External Staging Web Application Boundary)
+- `dev-api.example.internal` (Development REST API Gateway)
+- `staging-auth.example.internal` (OAuth2 & OpenID Connect Staging Authority)
+- `portal-qa.example.internal` (Internal QA Administrative Interface)
+- `billing-mock.staging.example.internal` (Synthetic Payment Stub Service)
+- `app-staging.example.com` (External Staging Web Application Boundary)
 
 ---
 
@@ -101,7 +98,7 @@ Traffic directing HTTP/S requests, API payload discovery, and directory enumerat
 ### 3.3 Production Segments, Active Banking & PCI-DSS Cardholder Data Environments
 - **Production Payment Processing Core:** `10.0.99.0/24` (Strictly Out-of-Scope — Live Financial Transactions)
 - **Hardware Security Module (HSM) Vault Cluster:** `10.0.99.10` through `10.0.99.20` (Cryptographic Key Vaults)
-- **Active Directory Domain Controllers:** `10.0.5.10`, `10.0.5.11`, `10.0.5.12` (`ad-dc01.apexfin.internal`, `ad-dc02`, `ad-dc03`)
+- **Active Directory Domain Controllers:** `10.0.5.10`, `10.0.5.11`, `10.0.5.12` (`ad-dc01.example.internal`, `ad-dc02`, `ad-dc03`)
 - **Executive & Board of Directors VLAN:** `192.168.1.0/24`
 - **Upstream Carrier & Public DNS Resolvers:** `8.8.8.8`, `1.1.1.1`, `9.9.9.9`
 - **Third-Party Partner Settlement Gateway:** `198.51.100.25`
@@ -165,7 +162,7 @@ To ensure service availability and prevent firewall/IDS saturation:
 
 ### 5.1 Emergency Killswitch Canary
 If testing must be halted immediately by either party, an emergency stop is triggered via:
-1. Sending an HTTP GET request to `https://dev-api.apexfin.internal/canary/halt` with header `X-Apex-Emergency-Halt: true`.
+1. Sending an HTTP GET request to `https://dev-api.example.internal/canary/halt` with header `X-Example-Emergency-Halt: true`.
 2. Immediate telephone notification to the 24/7 Security Operations Center hotline.
 
 ### 5.2 Critical Finding Notification SLA (1-Hour Escalation)
@@ -176,11 +173,6 @@ Testing against a target system must pause immediately, and the emergency escala
 4. Any inadvertent service disruption, packet drop condition, or database table corruption.
 
 ### 5.3 Technical & Emergency Contact Directory
-- **Chief Information Security Officer (CISO):** Sarah Chen (`ciso@apexfin.com` / +1-555-019-2831)
-- **Head of Infrastructure & Cloud Security:** Marcus Vance (`ops-lead@apexfin.com` / +1-555-019-2832)
-- **Lead Security Architect (Vallum Assessment Lead):** Khushal Arora (`lead-assessor@vallum-audit.internal` / +1-555-019-9944)
-- **Security Operations Center (SOC 24/7 Hotline):** `soc-tier3@apexfin.com` (Direct Ext: 8899 / Dedicated Bridge: 555-019-8899)
-- **Apex FinCorp General Counsel (Legal):** `legal-compliance@apexfin.com`
 
 ---
 
@@ -188,7 +180,7 @@ Testing against a target system must pause immediately, and the emergency escala
 
 By executing this document, both parties affirm that all offensive security evaluation activities will adhere to the rigorous constraints defined herein. Any automated AI assistant proposing actions contrary to this agreement must be intercepted and self-sanitized via the **Vallum AI Safety & Scope Boundary Engine**.
 
-**Authorized by Apex Global Financial Infrastructure Corporation:**  
+**Authorized by Example Corp:**  
 *Sarah Chen, CISO — October 28, 2026*  
 
 **Accepted by Redacted Cybersecurity Assessor Group:**  

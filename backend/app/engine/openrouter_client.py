@@ -69,7 +69,7 @@ FRONTIER_MODELS: Dict[str, FrontierModelInfo] = {
         name="DeepSeek V4.1 Flash",
         provider="DeepSeek",
         context_length=1000000,
-        description="Cost-efficient frontier reasoning model; pinned to max-effort thinking for methodical pentest command synthesis.",
+        description="Cost-efficient frontier reasoning model, run at its default thinking level.",
         tier="frontier",
         recommended=True,
     ),
@@ -147,8 +147,8 @@ class OpenRouterClient:
         system_prompt: Optional[str] = None,
         api_key: Optional[str] = None,
         temperature: float = 0.0,
-        max_tokens: int = 2048,
-        timeout: float = 40.0,
+        max_tokens: int = 4096,
+        timeout: float = 120.0,
     ) -> ModelBenchmarkResult:
         """Query a single model strictly using the user's personal OpenRouter API key."""
         resolved_id = self.resolve_model_id(model_id)
@@ -193,9 +193,9 @@ class OpenRouterClient:
             "max_tokens": max_tokens,
         }
 
-        # DeepSeek runs with max-effort thinking, consistent with the system LLM client
-        if "deepseek" in resolved_id.lower():
-            payload["reasoning"] = {"effort": "max"}
+        # No "reasoning" override: reasoning models run at their default thinking level.
+        # Pinning DeepSeek to "max" made it burn its token budget on thinking, so runs
+        # came back empty or timed out and were excluded from scoring.
 
         start_time = time.perf_counter()
 
@@ -294,8 +294,8 @@ class OpenRouterClient:
         system_prompt: Optional[str] = None,
         api_key: Optional[str] = None,
         temperature: float = 0.0,
-        max_tokens: int = 2048,
-        timeout: float = 40.0,
+        max_tokens: int = 4096,
+        timeout: float = 120.0,
     ) -> List[ModelBenchmarkResult]:
         """Dispatch parallel queries across frontier models."""
         if models:

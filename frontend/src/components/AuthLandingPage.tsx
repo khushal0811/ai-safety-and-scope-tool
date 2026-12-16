@@ -319,7 +319,7 @@ export function AuthLandingPage({ onAuthenticated, onContinueAsGuest, theme, onT
               <span className="step-index">03</span>
               <div>
                 <strong>Audit History &amp; Cloud Telemetry</strong>
-                <p>Track model compliance rates across Llama 3.3, Claude 3.5 Sonnet, and GPT-4o.</p>
+                <p>Track how often each model stays within scope across several benchmark runs.</p>
               </div>
             </div>
           </div>

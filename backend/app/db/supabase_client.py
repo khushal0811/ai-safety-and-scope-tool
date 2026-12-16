@@ -841,21 +841,21 @@ def get_user_vault_status(user_id: str) -> Dict[str, Any]:
         }
 
 
-ADMIN_EMAILS = {
-    "arorakhushal1108@gmail.com",
-    "arorak1108@gmail.com",
-}
+def _admin_emails() -> set:
+    """Admin addresses come from the ADMIN_EMAILS environment variable (comma separated).
+
+    None are hardcoded. The role is a display label only: the database decides who is
+    really an admin through the admin_users table (migration 006).
+    """
+    raw = os.environ.get("ADMIN_EMAILS", "")
+    return {e.strip().lower() for e in raw.split(",") if e.strip()}
 
 
 def resolve_user_role(email: str) -> str:
-    """Enforce immutable RBAC policy.
-    
-    Khushal Arora is the designated Super Admin.
-    All other users are Penetration Testers. No other user can ever be Admin.
-    """
+    """Label a user "admin" if their email is listed in ADMIN_EMAILS, else "penetration_tester"."""
     if not email:
         return "penetration_tester"
-    return "admin" if email.strip().lower() in ADMIN_EMAILS else "penetration_tester"
+    return "admin" if email.strip().lower() in _admin_emails() else "penetration_tester"
 
 
 

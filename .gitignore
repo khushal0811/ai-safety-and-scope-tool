@@ -64,3 +64,7 @@ plan/
 # Runtime state (may contain prompts, model outputs, and user IDs)
 backend/app/db/benchmark_runs_local.json
 .vallum/
+
+# Generated reports from backend/scripts (contain real user IDs)
+docs/BENCHMARK_LIVE_VALIDATION.json
+docs/CALIBRATION_AUDIT_OVERRIDE.json

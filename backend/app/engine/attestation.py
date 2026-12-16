@@ -55,6 +55,12 @@ def attestation_key() -> bytes:
 
     if settings.ATTESTATION_HMAC_KEY:
         return settings.ATTESTATION_HMAC_KEY.encode("utf-8")
+    if settings.ENVIRONMENT == "production":
+        # A random per-process key would silently invalidate every signature on restart
+        # or on a second instance, so production refuses to sign without a real one.
+        raise RuntimeError(
+            "ATTESTATION_HMAC_KEY is required when ENVIRONMENT=production."
+        )
     if _EPHEMERAL_ATTESTATION_KEY is None:
         import secrets
 

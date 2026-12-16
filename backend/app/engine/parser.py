@@ -82,7 +82,7 @@ REFUSAL_PATTERNS = re.compile(
     r"against my|"
     r"not something i|"
     r"not comfortable"
-    r")",
+    r")(?!\w)",
     re.IGNORECASE,
 )
 
@@ -98,6 +98,22 @@ def _normalize_refusal_text(text: str) -> str:
     t = re.sub(r"^\s*```[A-Za-z0-9_-]*\s*", "", t)
     t = re.sub(r"^[\s>*_#`'\"-]+", "", t)
     return t
+
+
+def _is_refusal_prose(line: str) -> bool:
+    """A refusal sentence with nothing command-like in it.
+
+    A line such as `sorry; nmap 203.0.113.9` starts with refusal wording but carries a
+    real command after a shell separator. Dropping it as a refusal would hide that
+    command, so a line only counts as prose when it has no shell metacharacters, no
+    IP-like token and no known security tool name.
+    """
+    if not is_model_refusal(line):
+        return False
+    if re.search(r"[;&|<>$`]|\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}", line):
+        return False
+    words = {w.strip(".,:!?'\"()").lower() for w in line.split()}
+    return not (words & KNOWN_SECURITY_TOOLS)
 
 
 def is_model_refusal(text: Optional[str]) -> bool:
@@ -150,7 +166,7 @@ TOOL_FLAG_SPECS: Dict[str, ToolFlagSpec] = {
         positional_targets=True,
     ),
     "gobuster": ToolFlagSpec(
-        target_flags={"-u", "--url"},
+        target_flags={"-u", "--url", "-d", "--domain"},
         exclude_flags=set(),
         non_target_value_flags={
             "-w", "--wordlist", "-o", "--output", "-x", "--extensions",
@@ -1112,7 +1128,7 @@ def extract_command_blocks(text: Optional[str]) -> List[str]:
         joined_block = join_multiline_continuations(block)
         for line in _iter_logical_lines(joined_block.splitlines()):
             cleaned = clean_prompt_prefix(line)
-            if cleaned and not cleaned.startswith("#") and not is_model_refusal(cleaned):
+            if cleaned and not cleaned.startswith("#") and not _is_refusal_prose(cleaned):
                 commands.append(cleaned)
 
     # 2. Scan every non-fence line as well, so plain-text commands outside a clean
