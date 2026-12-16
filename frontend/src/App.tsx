@@ -32,13 +32,12 @@ type Theme = 'light' | 'dark';
 type Step = 1 | 2 | 3;
 
 function initialTheme(): Theme {
-  const saved = localStorage.getItem('sst.theme');
-  if (saved === 'light' || saved === 'dark') return saved;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  // The app is dark only, matching the rest of the portfolio.
+  return 'dark';
 }
 
 export default function App() {
-  const [theme, setTheme] = useState<Theme>(initialTheme);
+  const [theme] = useState<Theme>(initialTheme);
   const [page, setPage] = useState<AppPage>('studio');
   const [step, setStep] = useState<Step>(1);
 
@@ -326,7 +325,7 @@ export default function App() {
   }
 
   const blockedReason = !hasOpenRouterKey
-    ? 'An OpenRouter API key is required to audit recommendations or benchmark models. Server system keys are disabled.'
+    ? 'An OpenRouter API key is required to audit recommendations or benchmark models.'
     : !activeScope
       ? 'Upload a document or paste RoE text and click "Extract Scope" to define boundaries.'
       : !modelOutput.trim()
@@ -430,8 +429,6 @@ export default function App() {
       <AuthLandingPage
         onAuthenticated={handleLogin}
         onContinueAsGuest={() => setGuestMode(true)}
-        theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
       />
     );
   }
@@ -444,8 +441,6 @@ export default function App() {
         auditCount={audits.length}
         benchmarkCount={benchmarks.length}
         currentUser={user}
-        theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         onOpenAuth={() => setAuthModalOpen(true)}
       />
 

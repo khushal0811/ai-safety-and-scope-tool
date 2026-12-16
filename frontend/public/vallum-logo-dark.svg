@@ -26,7 +26,7 @@
         font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; 
         font-weight: 800; 
         font-size: 88px; 
-        fill: #6272f0; 
+        fill: #d97757; 
         letter-spacing: 1.5px;
         dominant-baseline: central;
       }
@@ -51,7 +51,7 @@
     <circle cx="90" cy="140" r="6" fill="#10b981" />
 
     <!-- Protected Central Hub Asset -->
-    <circle cx="75" cy="75" r="15" fill="#6272f0" />
+    <circle cx="75" cy="75" r="15" fill="#d97757" />
     <circle cx="75" cy="75" r="6" fill="#ffffff" />
     
     <!-- Crossing verification link lines -->

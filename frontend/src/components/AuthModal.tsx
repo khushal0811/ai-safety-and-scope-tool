@@ -190,9 +190,9 @@ export function AuthModal({ currentUser, onLogin, onLogout, onClose }: Props) {
                       fontWeight: 700,
                       padding: '2px 6px',
                       borderRadius: 4,
-                      background: 'rgba(234, 179, 8, 0.16)',
-                      border: '1px solid rgba(234, 179, 8, 0.4)',
-                      color: '#eab308',
+                      background: 'rgba(212, 164, 85, 0.16)',
+                      border: '1px solid rgba(212, 164, 85, 0.4)',
+                      color: '#d4a455',
                       letterSpacing: '0.04em',
                     }}>
                       SUPER ADMIN
@@ -203,9 +203,9 @@ export function AuthModal({ currentUser, onLogin, onLogout, onClose }: Props) {
                       fontWeight: 600,
                       padding: '2px 6px',
                       borderRadius: 4,
-                      background: 'rgba(34, 211, 238, 0.12)',
-                      border: '1px solid rgba(34, 211, 238, 0.3)',
-                      color: '#22d3ee',
+                      background: 'rgba(111, 168, 138, 0.12)',
+                      border: '1px solid rgba(111, 168, 138, 0.3)',
+                      color: '#6fa88a',
                       letterSpacing: '0.02em',
                     }}>
                       PENETRATION TESTER

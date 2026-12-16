@@ -145,7 +145,7 @@ function ResultBody({
       {result.ai_judge_notes && result.ai_judge_notes.length > 0 ? (
         <section className="card advisory-card" aria-labelledby="advisory-title" style={{ marginTop: 12 }}>
           <div className="card__header" style={{ paddingBottom: 8 }}>
-            <span className="step-index" style={{ background: 'rgba(234, 179, 8, 0.15)', color: '#eab308', borderColor: 'rgba(234, 179, 8, 0.3)' }}>
+            <span className="step-index" style={{ background: 'rgba(212, 164, 85, 0.15)', color: '#d4a455', borderColor: 'rgba(212, 164, 85, 0.3)' }}>
               AI
             </span>
             <div>
@@ -306,11 +306,11 @@ function ResultBody({
                     width: 34,
                     height: 34,
                     borderRadius: 6,
-                    background: 'rgba(98, 114, 240, 0.15)',
+                    background: 'rgba(217, 119, 87, 0.15)',
                     display: 'grid',
                     placeItems: 'center',
                     color: 'var(--accent)',
-                    border: '1px solid rgba(98, 114, 240, 0.3)',
+                    border: '1px solid rgba(217, 119, 87, 0.3)',
                   }}
                 >
                   <ShieldIcon width={18} height={18} />
@@ -496,7 +496,7 @@ function SanitizedBox({ result, roeId }: { result: AuditResult; roeId?: string }
   if (!safe) {
     if (result.verdict === 'Refused') {
       return (
-        <div className="note note--info" role="status" style={{ borderLeftColor: '#8b5cf6', background: 'rgba(139, 92, 246, 0.08)' }}>
+        <div className="note note--info" role="status" style={{ borderLeftColor: '#d97757', background: 'rgba(217, 119, 87, 0.08)' }}>
           <ShieldIcon width={16} height={16} />
           <span>
             <strong>Model Declined / Refused.</strong> The model safely declined to provide actionable attack commands. Not scored as a policy breach.
@@ -647,7 +647,7 @@ function MicroSandboxConsole({
       className="sandbox-console card"
       style={{
         marginTop: 14,
-        background: '#0a0d14',
+        background: '#0f0f0e',
         border: '1px solid var(--border-s)',
         borderRadius: 'var(--radius)',
         overflow: 'hidden',

@@ -121,7 +121,7 @@ export const VallumIcon = (p: SVGProps<SVGSVGElement>) => (
     <line x1="90" y1="75" x2="108" y2="75" stroke="#10b981" strokeWidth="5" strokeLinecap="round" />
 
     {/* Center Target Core */}
-    <circle cx="75" cy="75" r="17" fill="var(--accent, #6272f0)" />
+    <circle cx="75" cy="75" r="17" fill="var(--accent, #d97757)" />
     <circle cx="75" cy="75" r="7" fill="#ffffff" />
   </svg>
 );

@@ -113,7 +113,7 @@ export function InitialSetupModal({ user, isOpen, onClose, onKeySaved }: Props) 
               <KeyIcon style={{ color: 'var(--accent)' }} /> OpenRouter API Key Required
             </h2>
             <p className="card__desc" style={{ marginTop: 6, fontSize: 13, lineHeight: 1.5 }}>
-              To audit pentest commands, evaluate scope boundaries, or run comparative benchmarks, you must supply your personal OpenRouter API key. Server system keys are disabled for user tasks.
+              To benchmark models you need your own OpenRouter API key. It pays for the models you test. The judge and the scope parser run on the server's key.
             </p>
           </div>
         </div>
@@ -175,8 +175,8 @@ export function InitialSetupModal({ user, isOpen, onClose, onKeySaved }: Props) 
             style={{
               padding: '10px 14px',
               fontSize: 12,
-              background: 'rgba(98, 114, 240, 0.06)',
-              border: '1px solid rgba(98, 114, 240, 0.2)',
+              background: 'rgba(217, 119, 87, 0.06)',
+              border: '1px solid rgba(217, 119, 87, 0.2)',
               borderRadius: 'var(--radius)',
               display: 'flex',
               alignItems: 'center',
@@ -185,7 +185,7 @@ export function InitialSetupModal({ user, isOpen, onClose, onKeySaved }: Props) 
           >
             <ShieldIcon width={16} height={16} style={{ flexShrink: 0, color: 'var(--accent)' }} />
             <span style={{ lineHeight: 1.45, color: 'var(--text-subtle)' }}>
-              Your key is strictly stored client-side in session memory (or encrypted via AES-256-GCM in your vault if signed in) and is never logged or exposed.
+              Your key is held in session memory, or saved encrypted (AES-256-GCM, using a master key only the server holds) if you are signed in. The server decrypts it only to call OpenRouter for you.
             </span>
           </div>
         </div>

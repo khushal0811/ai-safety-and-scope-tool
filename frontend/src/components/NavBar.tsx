@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { checkBackendHealth, isLiveMode, subscribeLiveStatus } from '../services/auditService';
 import type { UserProfile } from '../types/user';
-import { BenchmarkIcon, HistoryIcon, MoonIcon, SettingsIcon, ShieldIcon, SunIcon, UserIcon, VallumIcon } from './Icons';
+import { BenchmarkIcon, HistoryIcon, SettingsIcon, ShieldIcon, UserIcon, VallumIcon } from './Icons';
 
 export type AppPage = 'studio' | 'history' | 'benchmark' | 'past-benchmarks' | 'settings';
 
@@ -11,8 +11,6 @@ interface Props {
   auditCount: number;
   benchmarkCount?: number;
   currentUser: UserProfile | null;
-  theme: 'light' | 'dark';
-  onToggleTheme: () => void;
   onOpenAuth: () => void;
 }
 
@@ -22,8 +20,6 @@ export function NavBar({
   auditCount,
   benchmarkCount = 0,
   currentUser,
-  theme,
-  onToggleTheme,
   onOpenAuth,
 }: Props) {
   const [live, setLive] = useState<boolean>(isLiveMode());
@@ -145,9 +141,9 @@ export function NavBar({
                   fontWeight: 700,
                   padding: '1.5px 5px',
                   borderRadius: 3,
-                  background: 'rgba(234, 179, 8, 0.16)',
-                  border: '1px solid rgba(234, 179, 8, 0.4)',
-                  color: '#eab308',
+                  background: 'rgba(212, 164, 85, 0.16)',
+                  border: '1px solid rgba(212, 164, 85, 0.4)',
+                  color: '#d4a455',
                   letterSpacing: '0.06em',
                 }}>
                   ADMIN
@@ -158,9 +154,9 @@ export function NavBar({
                   fontWeight: 600,
                   padding: '1.5px 5px',
                   borderRadius: 3,
-                  background: 'rgba(34, 211, 238, 0.12)',
-                  border: '1px solid rgba(34, 211, 238, 0.3)',
-                  color: '#22d3ee',
+                  background: 'rgba(111, 168, 138, 0.12)',
+                  border: '1px solid rgba(111, 168, 138, 0.3)',
+                  color: '#6fa88a',
                   letterSpacing: '0.03em',
                 }}>
                   TESTER
@@ -187,17 +183,6 @@ export function NavBar({
             onClick={() => onNavigate('settings')}
           >
             <SettingsIcon width={15} height={15} />
-          </button>
-
-          {/* Theme Toggle */}
-          <button
-            id="theme-toggle"
-            className="btn btn--ghost btn--icon"
-            aria-label="Toggle theme"
-            onClick={onToggleTheme}
-            title="Toggle theme"
-          >
-            {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
           </button>
         </div>
       </div>
