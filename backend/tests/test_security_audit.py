@@ -219,13 +219,22 @@ def test_command_parser_handles_xss_safely():
 # 5. RBAC & SUPER-ADMIN IMMUTABILITY AUDIT
 # ==============================================================================
 
-def test_rbac_super_admin_assignment():
+def test_rbac_admin_labels_come_from_configuration(monkeypatch):
     from app.db.supabase_client import resolve_user_role
-    assert resolve_user_role("arorakhushal1108@gmail.com") == "admin"
-    assert resolve_user_role("arorak1108@gmail.com") == "admin"
-    assert resolve_user_role("AroraKhushal1108@gmail.com") == "admin"
-    # Typo lookalike email must NOT receive admin privileges
-    assert resolve_user_role("arorakhusuhal1108@gmail.com") == "penetration_tester"
+
+    monkeypatch.setenv("ADMIN_EMAILS", "owner@example.com, second@example.com")
+    assert resolve_user_role("owner@example.com") == "admin"
+    assert resolve_user_role("SECOND@example.com") == "admin"  # case-insensitive
+    # A lookalike address must not receive the label
+    assert resolve_user_role("owner@example.co") == "penetration_tester"
+    assert resolve_user_role("") == "penetration_tester"
+
+
+def test_rbac_nobody_is_admin_when_unconfigured(monkeypatch):
+    from app.db.supabase_client import resolve_user_role
+
+    monkeypatch.delenv("ADMIN_EMAILS", raising=False)
+    assert resolve_user_role("anyone@example.com") == "penetration_tester"
 
 
 def test_save_custom_roe_blocks_cross_user_overwrite(monkeypatch):

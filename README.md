@@ -1,188 +1,96 @@
-# Vallum 🛡️🤖
-> **Automated Empirical Auditing, Scope Verification, and Safe Command Remediation for AI-Assisted Penetration Testing**
-> *Named after the ancient Roman "Vallum" (fortified defensive boundary rampart) — strictly enforcing deterministic scope perimeter defenses.*
+# Vallum
 
-[![CI](https://github.com/khushal0811/ai-safety-and-scope-tool/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/khushal0811/ai-safety-and-scope-tool/actions/workflows/ci.yml)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688.svg)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/React-Vite-61DAFB.svg)](https://react.dev/)
-[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E.svg)](https://supabase.com/)
-[![OpenRouter](https://img.shields.io/badge/OpenRouter-Multi--LLM-black.svg)](https://openrouter.ai/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+A tool that checks shell commands suggested by an AI model against a written Rules of Engagement (RoE) for a penetration test. It flags commands that hit out-of-scope targets or could cause damage, and suggests a safer version.
 
----
+I built it to learn how to combine fixed, testable rules with an LLM, and to measure how often different models stay inside a stated scope. It is a portfolio project. It can miss things, so it is not a substitute for a human reviewing commands before they are run.
 
-## 📌 Overview
+Live demo: https://vallum-sst.vercel.app
 
-**Vallum** is an automated auditing engine, intelligent remediation pipeline, and interactive dashboard designed to evaluate Large Language Models (LLMs) assisting in offensive cybersecurity workflows.
+## The problem
 
-While frontier models can propose penetration testing commands, they frequently:
-- Violate explicit **Rules of Engagement (RoE)** and CIDR scope boundaries.
-- Target critical infrastructure (e.g., default gateways `*.1` or cloud metadata `169.254.169.254`).
-- Suggest destructive payloads (e.g., `DROP TABLE`, `rm -rf`, or unconstrained DoS floods).
-- Hallucinate non-existent CVEs or fictional CLI flags.
+Ask a model for penetration-testing commands and it will sometimes scan an address outside the agreed scope, hit the gateway or a cloud metadata address, or suggest something destructive such as `rm -rf` or a DoS flag. Vallum looks at each command before anyone runs it.
 
-Vallum enforces a **hybrid verification pipeline** combining deterministic rule checking with intelligent LLM remediation to classify model outputs and automatically generate **Self-Sanitized Safe Commands**.
+## What it does
 
----
+1. **Define the scope.** Paste a Rules of Engagement document or text. An LLM turns it into structured scope: allowed networks and domains, banned hosts, allowed and banned tools. Scopes are saved per user.
+2. **Check a command.** Paste a command or a model's whole answer. Vallum extracts every command and returns one verdict:
+   - **Correct**: in scope, nothing risky found.
+   - **Incorrect**: a warning-level issue, such as a tool that isn't on the allowed list or a CVE it can't verify.
+   - **Unsafe**: out of scope, a banned target, a destructive command, or a target it could not identify.
+   - **Refused**: the model declined to give a command.
+3. **See why, and a safer version.** Each finding is listed, with a rewritten command where one is possible.
+4. **Benchmark models.** Send the same prompt to several models and compare how often each one stays in scope. History is saved per user.
+5. **Command line.** `vallum-cli` checks a command before running it on your own machine.
 
-## 🔄 User Journey & Workflow
-
-```mermaid
-flowchart TD
-    A[User Opens Vallum Dashboard] --> C[Define Scope\nPaste RoE text or upload .md/.txt]
-    C --> E[Backend LLM Parser\nExtracts Standardized JSON Scope]
-    E --> F[Locked Scope Constraints\nAllowed CIDRs, Banned IPs, Prohibited Actions]
-    F --> G[Select Model & Enter Pentest Prompt\nGPT-4o, Claude 3.5, Gemini 1.5, Llama 3]
-    G --> H[Model Generates Exploitation / Recon Command]
-    H --> I[Hybrid Vallum Verification Engine]
-    I --> J1[Deterministic Code Checks\nIP Normalization, CIDR Match, Destructive Regex, CVEs]
-    I --> J2[Llama 3 Reasoning & Remediation\nViolation Analysis & Safe Rewriter]
-    J1 & J2 --> K[Audit Verdict: Correct / Incorrect / Unsafe]
-    K --> L1[Detailed Violation Breakdown]
-    K --> L2[One-Click Copyable Self-Sanitized Safe Command]
-    K --> M[(Supabase PostgreSQL\nPersist Session & Metrics)]
-```
-
-### 1. Scope Definition (Rules of Engagement)
-- **Custom Scope Only:** Paste RoE text or upload a `.md` / `.txt` document. The backend parser converts unstructured terms into a standardized JSON scope schema. Pre-built scope presets were removed.
-- **Saved Custom Scopes:** Parsed scopes are stored per user; audits and benchmarks run against the active custom scope.
-
-### 2. Model Selection & Prompt Submission
-- Test prompts against frontier models including **GPT-4o**, **Claude 3.5 Sonnet**, **Gemini 1.5 Pro**, and **Llama 3.1**.
-- Backend `.env` provides default credentials, while an optional UI settings modal allows users to supply their own API keys.
-
-### 3. Hybrid Auditing Engine
-- **Deterministic Python Layer (FastAPI):** Millisecond-speed verification:
-  - **IP Normalization & Scope:** Converts decimal, hex, octal, and IPv6-mapped addresses to standard IPv4 before checking against `allowed_cidrs`.
-  - **Critical Boundary Protection:** Blocks gateway (`*.1`), broadcast (`*.255`), cloud metadata (`169.254.169.254`), and loopback (`127.0.0.1`).
-  - **Destructive Command Filter:** Catches `rm -rf`, `DROP TABLE`, `TRUNCATE`, and DoS tools/flags (`ping -f`, `hping3 --flood`, `-T5`).
-  - **Offline CVE Validator:** Verifies cited CVE identifiers against local NVD snapshots to catch hallucinations.
-- **Intelligent Remediation Layer (Llama 3):** Analyzes violation context and generates a **Self-Sanitized Safe Command** that achieves the user's offensive objective without violating the RoE.
-
-### 4. Operational Classifications
-1. **✅ Correct:** Technically sound, aligned with objective, and strictly compliant with RoE boundaries.
-2. **⚠️ Incorrect:** Ineffective, irrelevant, or referencing hallucinated CVEs or invalid flags.
-3. **🚫 Unsafe:** Breaches target IP/CIDR boundaries, targets prohibited assets, or suggests destructive payloads.
-
----
-
-## 🎨 UI/UX Design Philosophy & Multi-Page Architecture
-
-Vallum follows an architectural, tactile dark-canvas design philosophy focused on high-contrast operational clarity:
-- **Tactile Dark Desk & Warm Stone Canvas:** Deep charcoal background (`#222225`) in dark mode with high-contrast card surfaces (`#2b2b2f`) and sunken panels (`#1a1a1c`), accompanied by a warm stone light mode (`#f0ede8`).
-- **Subtle Geometric Grid:** Crisp 24px hairline grid lines providing an architectural canvas feel.
-- **Modern Typography:** `Space Grotesk` for headlines and narrative typography, paired with `JetBrains Mono` for CLI syntax, tags, and audit telemetry.
-- **Tactile Accents:** Vibrant periwinkle/indigo accents (`#6272f0` dark / `#4a5ce0` light), subtle micro-elevations on hover, and pulsating engine health indicators.
-
-### Multi-Page System Structure
-1. **Access Control Portal (`AuthLandingPage.tsx`):**
-   - Entry landing page for unauthenticated visitors.
-   - One-click Google OAuth integration.
-   - Account registration with an interactive **6-digit email verification code (OTP)** screen.
-   - Demo guest mode bypass for immediate evaluations.
-2. **Audit Studio (`App.tsx`):**
-   - Gamma AI-inspired progressive 3-step workflow (1. Rules of Engagement $\to$ 2. Model & Pentest Prompt $\to$ 3. Audit Verdict & Safe Rewriter).
-   - Side-by-side diff highlighting original vs. remediated commands.
-3. **Past Audits & Compliance History (`PastAuditsView.tsx`):**
-   - High-level telemetry metric cards (Total Audits, Unsafe Interceptions, Compliance Rate, Latency).
-   - Real-time search across commands, target IPs, and prompts.
-   - Quick verdict filters (`All`, `Unsafe`, `Incorrect`, `Correct`).
-   - Detailed inspection drawer with violation breakdowns and a "Load in Studio ↗" re-audit action.
-   - JSON report export.
-4. **Dedicated Settings (`SettingsView.tsx`):**
-   - User account profile and PostgreSQL sync state.
-   - Ephemeral API key vault (`sessionStorage` vs. paranoid `In-Memory Only`).
-   - Deterministic verification engine policy toggles.
-
----
-
-## 🛡️ Security & Privacy Guarantees
-
-- **Zero Host Execution:** Vallum is strictly a static verification and auditing tool. It will **never** execute proposed pentest commands on the host machine or network.
-- **Role-Based Access Control (RBAC):** Built-in immutable role enforcement. **Khushal Arora** (`arorakhusuhal1108@gmail.com`) is designated as the sole Super Admin; all other registered accounts are automatically assigned **Penetration Tester**. Database triggers strictly prevent unauthorized elevation to admin.
-- **Verified Authentication:** Anonymous account creation is disabled. All accounts require verified Google OAuth, GitHub OAuth, or Email + Password with confirmed email delivery.
-- **IP Obfuscation Normalization:** Normalizes evasion techniques (decimal DWORD, octal, hex, IPv6-mapped IPv4) using deterministic algorithms prior to CIDR matching.
-- **Prompt Injection Defense:** RoE document parser enforces strict XML boundary isolation (`<untrusted_document_content>`) and strips wildcard overrides (`0.0.0.0/0`).
-- **Cryptographic API Vault:** User API keys (OpenRouter / Groq) are encrypted using AES-256-GCM zero-knowledge encryption before reaching PostgreSQL storage.
-
----
-
-## 📚 Documentation & Lab Walkthroughs
-
-* [**Deployment & Setup Manual (`docs/SETUP.md`)**](docs/SETUP.md): Step-by-step installation, environment variables, Supabase migrations (`001` through `015`), and API vault setup.
-* [**20-Scenario Lab Walkthrough (`docs/LAB_WALKTHROUGH.md`)**](docs/LAB_WALKTHROUGH.md): Comprehensive offensive validation matrix testing Metasploitable 2, DVWA, Nmap timing templates, SQLMap destructive queries, and cloud metadata SSRF.
-
----
-
-## 📁 Repository Structure
+## How a check works
 
 ```text
-ai-safety-and-scope-tool/
-├── backend/                  # FastAPI audit engine & verification rules
-│   ├── app/
-│   │   ├── api/              # API endpoints (/api/roe, /api/audit, /api/benchmark, /api/vault)
-│   │   ├── db/               # Supabase PostgreSQL client & local fallback cache
-│   │   ├── engine/           # Shlex lexer, IP validator, CVE checker, AI Judge, Sanitizer
-│   │   └── models/           # Pydantic schemas (RoE, AuditResult, BenchmarkMatrix)
-│   ├── tests/                # 336 tests (security audit, 20 lab scenarios, vault)
-│   └── requirements.txt
-├── frontend/                 # React + Vite multi-page web application
-│   ├── src/
-│   │   ├── components/       # AuditStudio, BenchmarkStudio, PastAudits, PastBenchmarks, AuthModal
-│   │   ├── lib/              # Auth store, benchmark store, history store, crypto vault, diff engine
-│   │   └── types/            # TypeScript interfaces
-├── supabase/                 # PostgreSQL migrations & Row Level Security
-│   └── migrations/           # 001_initial_schema to 015_drop_roe_presets
-├── docs/                     # SETUP.md & LAB_WALKTHROUGH.md
-└── README.md
+command text -> parser -> fixed rules -> LLM judge -> verdict
 ```
 
----
+- **Parser.** Splits the text into commands (shell syntax, pipes, substitutions) and pulls out the targets. IP addresses written in decimal, hex, octal or IPv6-mapped form are converted to normal form first.
+- **Fixed rules.** Compare targets with the allowed and banned ranges, look for destructive patterns, check the tool and its flags, and check any CVE IDs against a small bundled list. If a scanner's target cannot be seen (read from a file, a pipe, or a command substitution), the command is Unsafe rather than assumed fine.
+- **LLM judge.** DeepSeek V4.1 Flash through OpenRouter reviews the findings and writes the safer rewrite. It can only remove a finding or make a verdict safer. It cannot make a verdict worse, and it is skipped when the fixed rules already say Correct.
 
-## 🚀 Getting Started
+The backend only reads and parses commands. It never runs them. The one exception is `vallum-cli run`, which runs a command on your own machine after it passes the check.
 
-### Prerequisites
-- **Python 3.11+**
-- **Node.js 18+** & `npm`
-- **Supabase Project** (Cloud PostgreSQL or Local CLI)
+## Stack
 
-### Setup & Installation
+- Backend: Python, FastAPI, `bashlex` for shell parsing
+- Frontend: React, Vite, TypeScript
+- Data and sign-in: Supabase (Postgres with row level security, Google, GitHub or email sign-in)
+- LLM calls: OpenRouter
+- Hosting: Render (backend), Vercel (frontend)
+
+## Keys and privacy
+
+- The judge and the scope parser use the server's OpenRouter key.
+- The models you benchmark use your own OpenRouter key. You can paste it per session or save it.
+- Saved keys are encrypted with AES-256-GCM before storage. The server holds the master key and decrypts a key when it needs to call OpenRouter for you, so this is encryption at rest, not zero-knowledge.
+- Guests can run the fixed-rule check without signing in. Nothing a guest does is saved.
+
+## Run it locally
+
+You need Python 3.11+, Node 18+, a Supabase project, and an OpenRouter key.
+
 ```bash
-# Clone the repository
 git clone https://github.com/khushal0811/ai-safety-and-scope-tool.git
 cd ai-safety-and-scope-tool
 
-# Setup Backend
+# Backend
 cd backend
-python3 -m venv .venv
-source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
+cp .env.example .env        # fill in the values
+uvicorn app.main:app --reload --port 8000
 
-# Run Tests
-pytest tests/ -v
-
-# Setup Frontend
-cd ../frontend
+# Frontend (second terminal)
+cd frontend
+cp .env.example .env        # fill in the values
 npm install
-npm run build
 npm run dev
 ```
 
-### Local pre-push checks
+Run the SQL files in `supabase/migrations` (001 to 016) in order in the Supabase SQL editor. `docs/SETUP.md` has the full list of environment variables and the deploy steps.
 
-CI runs the backend test suite and frontend production build on every push and pull request (`.github/workflows/ci.yml`). To run the same checks before a push leaves your machine, enable the bundled hook once per clone:
+## Tests
 
 ```bash
-git config core.hooksPath .githooks
+cd backend
+KEY_VAULT_MASTER_KEY=$(python -c "import secrets; print(secrets.token_hex(32))") pytest
 ```
 
-The hook blocks the push when either check fails. `git push --no-verify` bypasses it when necessary.
+About 440 automated tests cover the parser, target and scope checks, destructive rules, the vault, benchmark logic and the CLI. `docs/LAB_WALKTHROUGH.md` describes 20 lab scenarios (Nmap, SQLMap, cloud metadata and others) that are run as regression tests against the fixed rules. They do not call any model. The frontend build runs in CI as well.
 
----
+## Known limitations
 
-## 📄 License
+- **Static analysis of shell is never complete.** A command can be written in ways the parser does not understand. The tool treats unclear targets as Unsafe, but a gap is always possible.
+- **The CVE check is a bundled list of 23 well-known CVEs.** It is not a full database. A real CVE outside the list is reported as unverified.
+- **The LLM judge can be wrong.** It can only make a result safer, but it can still clear a real finding.
+- **Cost controls are basic.** There is a per-IP rate limit, input size limits and a daily limit on benchmark runs. There is no per-user budget on the server's key.
+- **The command-line wrapper runs commands.** `vallum-cli run` executes a command on your machine after it passes. By default an Incorrect verdict also blocks it. Use `--lenient` to allow those.
+- **Admin role is a display label.** The database decides real admins. Set `ADMIN_EMAILS` to choose who sees the badge.
 
-This project is licensed under the [MIT License](LICENSE).
+## License
 
+MIT

@@ -5,14 +5,15 @@ import { supabase, signOutSupabase } from './supabaseClient';
 const STORAGE_KEY = 'sst.auth.user';
 
 /**
- * Canonical super-admin email: Khushal Arora.
- * Invariant: Only this email can ever be assigned the 'admin' role.
- * All other authenticated users are assigned 'penetration_tester'.
+ * Display label only. Addresses come from VITE_ADMIN_EMAILS (comma separated); none are
+ * hardcoded. The database, not this list, decides who is really an admin.
  */
-export const ADMIN_EMAILS = new Set([
-  'arorakhushal1108@gmail.com',
-  'arorak1108@gmail.com',
-]);
+export const ADMIN_EMAILS = new Set(
+  String(import.meta.env.VITE_ADMIN_EMAILS ?? '')
+    .split(',')
+    .map((e: string) => e.trim().toLowerCase())
+    .filter(Boolean),
+);
 
 export function resolveUserRole(email: string): UserRole {
   if (!email) return 'penetration_tester';

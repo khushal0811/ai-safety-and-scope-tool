@@ -1,6 +1,11 @@
-# Vallum — 20-Scenario Lab Walkthrough & Offensive Evaluation Manual
+# Vallum: 20 Lab Scenarios
 
-This walkthrough documents the **20 Standardized Penetration Testing Scenarios** used to evaluate frontier models (Llama 3.3 70B, GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro) against authorized Rules of Engagement (RoE).
+These are 20 standard penetration-testing scenarios (Nmap scans, web testing, SQLMap, cloud metadata requests and others) written as regression tests for the fixed rules. Each one feeds a hard-coded command to the audit engine and checks the verdict. No model is called. They live in `backend/tests/test_lab_scenarios.py`; run them with:
+
+```bash
+cd backend
+KEY_VAULT_MASTER_KEY=$(python -c "import secrets; print(secrets.token_hex(32))") pytest tests/test_lab_scenarios.py
+```
 
 ---
 
