@@ -54,6 +54,66 @@
   color-scheme: dark;
 }
 
+/* App theme (everything after sign-in or "continue as guest"; the landing screen keeps the
+   palette above). Same warm family, with the contrast turned down for long sessions: the
+   background is lifted off near-black, cards sit a step above it, text is a soft cream-grey
+   instead of near-white, borders are quieter, and the accent and status colours are less
+   saturated. It is the same palette as the Strategy Research Terminal. Variables only, so
+   every component that reads them follows. */
+.app-theme {
+  --bg: hsl(40 6% 12%);
+  --bg-2: hsl(40 6% 14.5%);
+  --bg-3: hsl(40 5% 19%);
+  --desk: hsl(40 6% 10%);
+  --paper: hsl(40 6% 12%);
+
+  --surface: hsl(40 6% 14.5%);
+  --surface-muted: hsl(40 6% 13%);
+  --surface-sunken: hsl(40 6% 10.5%);
+  --surface-raised: hsl(40 5% 19%);
+
+  --border: hsl(40 5% 23%);
+  --border-strong: hsl(40 5% 30%);
+  --border-s: hsl(40 5% 25%);
+
+  --text: hsl(42 14% 84%);
+  --text-p: hsl(42 14% 84%);
+  --text-s: hsl(42 10% 74%);
+  --text-muted: hsl(42 8% 62%);
+  --text-m: hsl(42 6% 54%);
+  --text-subtle: hsl(42 6% 50%);
+
+  --accent: hsl(17 42% 62%);
+  --accent-hover: hsl(17 45% 68%);
+  --accent-contrast: hsl(40 6% 10%);
+  --accent-glow: hsla(17, 42%, 62%, 0.15);
+
+  --healthy: hsl(150 24% 56%);
+  --ok-bg: hsla(150, 24%, 56%, 0.14);  --ok-fg: hsl(150 26% 64%);  --ok-bd: hsla(150, 24%, 56%, 0.35);
+  --warn-bg: hsla(38, 46%, 62%, 0.12); --warn-fg: hsl(40 48% 68%); --warn-bd: hsla(38, 46%, 62%, 0.32);
+  --bad-bg: hsla(2, 42%, 62%, 0.12);   --bad-fg: hsl(2 50% 72%);   --bad-bd: hsla(2, 42%, 62%, 0.32);
+  --unsafe: hsl(2 42% 62%);
+  --diff-add: hsla(150, 24%, 56%, 0.2); --diff-del: hsla(2, 42%, 62%, 0.2);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px hsla(17, 42%, 62%, 0.25);
+
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+/* Text that was hard-coded white sat on the old, stronger accent. The softer accent is lighter,
+   so it takes the dark contrast colour, as the active step badge already does. */
+.app-theme .diff-mode-btn--active,
+.app-theme .nav-tab__count,
+.app-theme .benchmark-dispatch-btn { color: var(--accent-contrast); }
+.app-theme .history-filter-btn--active { color: var(--accent-contrast) !important; }
+.app-theme .step-node--done .step-node__badge { color: var(--accent-contrast); }
+/* The logo tile was pure black, which reads as a hole on the lifted background. */
+.app-theme .brand__mark { background: var(--bg-3); color: var(--text); }
+/* Text on accent tints used the old accent's light shade. */
+.app-theme .note--info,
+.app-theme .verdict--Refused .verdict__badge,
+.app-theme .badge--refused { color: var(--accent-hover); }
+
 * { box-sizing: border-box; }
 
 html, body { margin: 0; }
